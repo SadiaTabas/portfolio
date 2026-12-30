@@ -2,11 +2,15 @@
 
 import React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowUp, Github, Linkedin, Mail, Phone, MapPin, Download } from "lucide-react";
 import { profileData } from "@/data/profile";
 import { socialsData } from "@/data/socials";
 
 export default function Footer() {
+  const pathname = usePathname();
+  if (pathname === "/") return null;
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };

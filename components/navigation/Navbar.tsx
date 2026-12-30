@@ -35,6 +35,7 @@ export default function Navbar() {
   }, [pathname]);
 
   const primaryCv = profileData.cvDownloads[0];
+  if (pathname === "/") return null;
 
   return (
     <header
