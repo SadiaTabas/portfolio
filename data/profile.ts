@@ -25,10 +25,10 @@ export const cvDiscrepancies: CVDiscrepancyFlag[] = [
   {
     field: "Internship Tenure",
     options: [
-      { label: "September 2026 – Present", value: "Sep 2026 – Present", source: "Current Production Status" }
+      { label: "September 2026 – December 2026", value: "Sep – Dec 2026", source: "Completed Internship" }
     ],
-    currentSelected: "September 2026 – Present",
-    note: "Engaged in production client engineering at Dcastalia Limited."
+    currentSelected: "September 2026 – December 2026",
+    note: "Completed Web Development Internship at Dcastalia Limited (December 2026)."
   }
 ];
 
@@ -53,9 +53,9 @@ export const profileData = {
   heroSupportingDescription:
     "I build responsive web applications, reliable backend services, and thoughtful digital experiences through clean code, scalable architecture, and user-focused development.",
   aboutIntro:
-    "I'm Tabassum Aktar Sadia, a Computer Science and Engineering graduate/student from American International University-Bangladesh (AIUB). My experience spans full-stack web application development, backend services, RESTful API engineering, relational database management, and software quality assurance.\n\nThrough my internship at Dcastalia Limited (Webcare Studio), I gained practical experience working with production client platforms, developing application features, integrating APIs, performing software testing, resolving technical issues, and improving application quality.\n\nI enjoy understanding how systems work internally while also ensuring that the final product is reliable, secure, accessible, and user-friendly.",
+    "I'm Tabassum Aktar Sadia, a Computer Science and Engineering graduate from American International University-Bangladesh (AIUB). My experience spans full-stack web application development, backend services, RESTful API engineering, relational database management, and software quality assurance.\n\nDuring my internship at Dcastalia Limited (Webcare Studio), I contributed to production client projects, developing features, integrating APIs, resolving frontend and SEO issues, and testing applications to ensure quality and reliability.\n\nI enjoy understanding how systems work internally while also ensuring that the final product is reliable, secure, accessible, and user-friendly.",
   highlights: [
-    { label: "Client Platforms", value: "7+", description: "Production repositories & platforms delivered at Dcastalia" },
+    { label: "Client Projects", value: "5+", description: "Production client projects contributed to at Dcastalia" },
     { label: "Core Competency", value: "Full-Stack", description: "Modern React/Next.js frontend & Laravel/Node/Nest/ASP.NET backend" },
     { label: "Academic Standing", value: "3.97/4.00", description: "Dean's Honorable Mention for Academic Excellence" }
   ],

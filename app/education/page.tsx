@@ -39,7 +39,7 @@ export default function EducationPage() {
           <StaggerGrid className="grid grid-cols-1 gap-6">
             {educationData.map((edu) => (
               <StaggerItem key={edu.id}>
-                <div className="bg-white rounded-3xl p-7 sm:p-9 border border-[#E3DDD6] shadow-sm hover:border-[#FF8500] transition-colors">
+                <div className="bg-white rounded-3xl p-7 sm:p-9 border border-[#E3DDD6] shadow-sm hover:border-[#FF8500] hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                     <div>
                       <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-[#FFF2E5] text-[#FF8500] px-2.5 py-0.5 rounded mb-2">

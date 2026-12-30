@@ -71,7 +71,7 @@ export default function SkillsPage() {
             return (
               <StaggerItem key={cat.id} className={colSpan}>
                 <div
-                  className={`rounded-2xl p-6 sm:p-7 border shadow-sm hover:shadow-md transition-all duration-300 ${
+                  className={`rounded-2xl p-6 sm:p-7 border shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 ${
                     isPrimary
                       ? "bg-white border-[#DDD5CC] hover:border-[#FF8500]"
                       : "bg-white/95 border-[#E3DDD6] hover:border-[#FF8500]"

@@ -9,7 +9,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Experience | Tabassum Aktar Sadia",
   description:
-    "Web Development Intern experience of Tabassum Aktar Sadia at Dcastalia Limited (Webcare Studio) across 7+ production client platforms.",
+    "Completed Web Development Intern experience of Tabassum Aktar Sadia at Dcastalia Limited (Webcare Studio), September – December 2026, across 5+ production client projects.",
   alternates: { canonical: "/experience" },
 };
 
@@ -48,7 +48,7 @@ export default function ExperiencePage() {
               <div>
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF2E5] text-[#FF8500] text-[11px] font-bold uppercase tracking-wider mb-3">
                   <Briefcase className="w-3.5 h-3.5" />
-                  <span>Current Role</span>
+                  <span>Completed · December 2026</span>
                 </div>
                 <h2 className="editorial-heading text-2xl sm:text-4xl text-[#171717]">
                   {internshipInfo.primaryTitle}
@@ -80,7 +80,7 @@ export default function ExperiencePage() {
                 const Icon = categoryIcons[index] || Code2;
                 return (
                   <StaggerItem key={cat.id}>
-                    <div className="p-6 rounded-2xl bg-[#FBF9F7] border border-[#E8E2DC] hover:border-[#FF8500] transition-colors h-full">
+                    <div className="p-6 rounded-2xl bg-[#FBF9F7] border border-[#E8E2DC] hover:border-[#FF8500] hover:shadow-md hover:-translate-y-1 transition-all duration-300 h-full">
                       <div className="flex items-center gap-3 mb-3">
                         <div className="w-9 h-9 rounded-lg bg-[#FFF2E5] text-[#FF8500] flex items-center justify-center shrink-0">
                           <Icon className="w-4 h-4" />

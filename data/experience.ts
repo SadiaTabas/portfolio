@@ -24,10 +24,10 @@ export const internshipInfo = {
   location: "Dhaka, Bangladesh",
   primaryTitle: "Web Development Intern",
   secondaryTitle: "Software Development & Quality Assurance",
-  periodDisplay: "September 2026 – Present",
-  statusNote: "Web Development Intern at Dcastalia Limited (September 2026 – Present).",
+  periodDisplay: "September 2026 – December 2026",
+  statusNote: "Completed — Web Development Intern at Dcastalia Limited (September 2026 – December 2026).",
   scopeSummary:
-    "Engineered full-stack features, Laravel CMS order/delivery workflows, and responsive Next.js/React/TypeScript interfaces across 7+ production client platforms (Akhter Properties, Rock Energy, Concord Ready Mix, ACE Advisory, SD Inventory System, and Solution 360)."
+    "Contributed full-stack features, Laravel CMS order/delivery workflows, and responsive Next.js/React/TypeScript interfaces across 5+ production client projects (Akter Properties, Rock Energy, Concord Concrete Products, ACE Advisory, SD Inventory System, and Solution 360)."
 };
 
 export const responsibilityCategories: ResponsibilityCategory[] = [
@@ -64,7 +64,7 @@ export const responsibilityCategories: ResponsibilityCategory[] = [
     sourceCV: "Software Quality Assurance & Testing",
     description: "Comprehensive software verification, regression testing, automated UI validation, and security auditing.",
     items: [
-      "Executed end-to-end functional and regression testing across 7+ live production platforms.",
+      "Executed end-to-end functional and regression testing across 5+ live production client projects.",
       "Performed UI/UX responsiveness and cross-browser testing across multiple devices and viewport resolutions.",
       "Conducted API testing using Postman and Swagger, validating HTTP status codes, request DTOs, and error handling.",
       "Performed UI test automation using Selenium IDE to verify booking and administrative workflows.",

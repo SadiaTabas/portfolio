@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { clientPlatforms } from "@/data/experience";
 import { ChevronDown, ExternalLink, Globe, ArrowUpRight } from "lucide-react";
-import { EDITORIAL_EASE } from "@/components/ui/MotionPrimitives";
+import { EDITORIAL_EASE, StaggerGrid, StaggerItem } from "@/components/ui/MotionPrimitives";
 
 export default function ClientCards() {
   // Independent per-card state so expanding one card never affects another.
@@ -18,19 +18,19 @@ export default function ClientCards() {
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+    <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
       {clientPlatforms.map((client) => {
         const isExpanded = Boolean(expandedIds[client.id]);
         const hasVerifiedLive = Boolean(client.liveUrl && client.liveVerified);
         const panelId = `client-details-${client.id}`;
 
         return (
+          <StaggerItem key={client.id}>
           <article
-            key={client.id}
-            className={`rounded-2xl border transition-all duration-300 flex flex-col overflow-hidden ${
+            className={`rounded-2xl border transition-all duration-300 flex flex-col overflow-hidden hover:-translate-y-1 ${
               isExpanded
                 ? "bg-white border-[#FF8500] shadow-xl ring-2 ring-[#FF8500]/20"
-                : "bg-white/95 border-[#E3DDD6] hover:border-[#D0C7BE]"
+                : "bg-white/95 border-[#E3DDD6] hover:border-[#D0C7BE] hover:shadow-lg"
             }`}
           >
             {/* Non-interactive card content area — clicking here does NOT toggle details */}
@@ -154,8 +154,9 @@ export default function ClientCards() {
               </button>
             </div>
           </article>
+          </StaggerItem>
         );
       })}
-    </div>
+    </StaggerGrid>
   );
 }

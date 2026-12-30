@@ -28,10 +28,10 @@ export const educationData: EducationRecord[] = [
     field: "Computer Science and Engineering",
     institution: "American International University-Bangladesh (AIUB)",
     location: "Dhaka, Bangladesh",
-    timeline: "June 2023 – Expected December 2026",
+    timeline: "June 2023 – December 2026",
     score: "3.97 / 4.00",
     scoreLabel: "CGPA",
-    status: "Final Semester",
+    status: "Graduated",
     coursework: [
       "Data Structures & Algorithms",
       "Object-Oriented Programming (OOP)",

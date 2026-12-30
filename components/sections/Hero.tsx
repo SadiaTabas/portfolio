@@ -63,9 +63,17 @@ export default function Hero() {
             </HeroEntrance>
 
             <HeroEntrance delay={0.2}>
-              <p className="text-base sm:text-lg text-[#555555] leading-relaxed max-w-xl mb-7">
-                Computer Science &amp; Engineering graduate crafting responsive web apps, reliable backend APIs, and quality-tested digital products.
+              <p className="text-xs font-extrabold uppercase tracking-widest text-[#171717] mb-2">
+                Computer Science Engineer &amp; Full-Stack Developer.
               </p>
+              <div className="space-y-2.5 text-sm sm:text-base text-[#555555] leading-relaxed max-w-xl mb-7">
+                <p>
+                  I&apos;m a Computer Science and Engineering graduate from American International University-Bangladesh (AIUB), with hands-on experience building full-stack web applications, backend APIs, and reliable, quality-tested software.
+                </p>
+                <p>
+                  During my internship at Dcastalia Limited (Webcare Studio), I contributed to production client projects, developing features, integrating APIs, resolving frontend and SEO issues, and testing applications to ensure quality and reliability.
+                </p>
+              </div>
             </HeroEntrance>
 
             <HeroEntrance delay={0.28}>
@@ -134,10 +142,10 @@ export default function Hero() {
               <div className="grid grid-cols-3 gap-3 sm:gap-6 max-w-lg pt-6 border-t border-[#DDD5CC]">
                 <div className="flex flex-col">
                   <span className="text-xl sm:text-3xl font-black text-[#171717] tracking-tight whitespace-nowrap">
-                    <AnimatedCounter target={7} suffix="+" />
+                    <AnimatedCounter target={5} suffix="+" />
                   </span>
                   <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#777777]">
-                    Client Platforms
+                    Client Projects
                   </span>
                 </div>
                 <div className="flex flex-col">

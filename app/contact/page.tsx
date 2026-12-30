@@ -112,7 +112,7 @@ export default function ContactPage() {
             </div>
 
             {/* CV Download */}
-            <div className="bg-white rounded-3xl p-6 border border-[#E3DDD6] shadow-sm">
+            <div className="bg-white rounded-3xl p-6 border border-[#E3DDD6] shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:border-[#FF8500]/50 transition-all duration-300">
               <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#FF8500] block mb-1">
                 RESUME
               </span>

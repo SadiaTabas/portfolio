@@ -87,10 +87,10 @@ export default function AboutPage() {
               </h2>
               <div className="space-y-4 text-sm sm:text-base text-[#CCCCCC] leading-relaxed">
                 <p>
-                  I&apos;m a Computer Science and Engineering student at American International University-Bangladesh (AIUB) with hands-on industry experience building full-stack web applications, backend APIs, and quality-tested software.
+                  I&apos;m a Computer Science and Engineering graduate from American International University-Bangladesh (AIUB) with hands-on experience building full-stack web applications, backend APIs, and quality-tested software.
                 </p>
                 <p>
-                  Through my internship at Dcastalia Limited (Webcare Studio), I work on production client platforms — delivering features, integrating APIs, resolving frontend and SEO issues, and verifying reliability before release.
+                  During my completed internship at Dcastalia Limited (Webcare Studio), I contributed to 5+ production client projects — developing features, integrating APIs, resolving frontend and SEO issues, and verifying reliability before release.
                 </p>
               </div>
               <div className="mt-8 flex flex-wrap gap-3">
@@ -129,7 +129,7 @@ export default function AboutPage() {
             const Icon = area.icon;
             return (
               <StaggerItem key={area.title}>
-                <div className="bg-white rounded-2xl p-7 border border-[#E3DDD6] shadow-sm hover:border-[#FF8500] hover:shadow-lg transition-all duration-300 h-full">
+                <div className="bg-white rounded-2xl p-7 border border-[#E3DDD6] shadow-sm hover:border-[#FF8500] hover:shadow-lg hover:-translate-y-1 transition-all duration-300 h-full">
                   <div className="w-11 h-11 rounded-xl bg-[#FFF1E5] text-[#FF8500] flex items-center justify-center mb-5">
                     <Icon className="w-5 h-5" />
                   </div>
@@ -160,7 +160,7 @@ export default function AboutPage() {
           <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {profileData.whatIEnjoy.map((item) => (
               <StaggerItem key={item}>
-                <div className="p-5 rounded-xl bg-[#F3EEEA] border border-[#E5DFD9] flex items-start gap-3 hover:border-[#FF8500] transition-colors h-full">
+                <div className="p-5 rounded-xl bg-[#F3EEEA] border border-[#E5DFD9] flex items-start gap-3 hover:border-[#FF8500] hover:-translate-y-0.5 hover:shadow-sm transition-all duration-300 h-full">
                   <CheckCircle2 className="w-4 h-4 text-[#FF8500] shrink-0 mt-0.5" />
                   <span className="text-sm font-medium text-[#222222] leading-snug">
                     {item}

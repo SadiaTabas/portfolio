@@ -63,7 +63,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Tabassum Aktar Sadia | Full-Stack Web Developer",
     description:
-      "Computer Science & Engineering graduate from AIUB with production experience across 7+ client platforms and Dearly Digital Diary.",
+      "Computer Science & Engineering graduate from AIUB with production experience across 5+ client projects and Dearly Digital Diary.",
     images: ["/images/sadia-portrait-new.jpg"],
   },
 };
