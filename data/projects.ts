@@ -29,8 +29,41 @@ export const projectCategories = [
 
 export const projectsData: Project[] = [
   {
-    id: "dhaka-metro-rail",
+    id: "dearly-journal",
     number: "01",
+    title: "Dearly – Personal Digital Diary",
+    subtitle: "Offline-First Private Journal, Cover Studio & Printable Book PDFs",
+    category: "Full-Stack Development",
+    allCategories: ["Full-Stack Development", "Web Applications"],
+    primarySource: "Featured Live Application",
+    technologies: ["Next.js", "Firebase", "IndexedDB", "PWA", "Vercel"],
+    description:
+      "Dearly is a personal digital diary application designed to help users capture memories, write daily reflections, and preserve meaningful moments in a private and personalized space.",
+    longDescription:
+      "Built as an offline-first personal digital diary with a tactile hardcover desk feel, Dearly combines customizable notebook covers, a 4-digit cover PIN lock, Time Capsule letters, a Year-in-Pixels mood heatmap, and a Daily Life Planner. Entries stay private per account in local IndexedDB (Dexie) with optional Firebase sync and AES-GCM encrypted backup, plus printable chronological Book PDF, PNG, Markdown, and JSON exports.",
+    features: [
+      "4-digit cover PIN lock with per-account isolated local IndexedDB storage",
+      "Optional Firebase Authentication and Firestore sync with AES-GCM encrypted backup",
+      "Customizable hardcover notebooks, covers, bindings, and Time Capsule letters",
+      "Daily Life Planner mode (06:00–22:00 schedules, priorities, and habits) and mood heatmap",
+      "Realistic ink pens, polaroid frames, washi tape, seals, and 8 paper themes",
+      "Chronological Printable Book PDF, high-DPI PNG, Markdown, and JSON exports",
+      "Installable PWA with both Midnight Plum dark and Coastal light themes"
+    ],
+    architectureHighlights: [
+      "Next.js App Router deployed on Vercel with strict security headers and CSP",
+      "Local-first IndexedDB (Dexie) vault with optional Firebase cloud sync",
+      "Offline-ready PWA manifest with cross-device responsive layout",
+      "Live Application: https://dearly-journal.vercel.app/"
+    ],
+    githubUrl: "",
+    liveUrl: "https://dearly-journal.vercel.app/",
+    isClientProject: false,
+    imagePlaceholderText: "Dearly Personal Digital Diary"
+  },
+  {
+    id: "dhaka-metro-rail",
+    number: "02",
     title: "Dhaka Metro Rail Ticketing System",
     subtitle: "Role-Based Web Ticketing, Distance Pricing & Automated SQA Testing",
     category: "Web Applications",
@@ -63,7 +96,7 @@ export const projectsData: Project[] = [
   },
   {
     id: "sd-inventory-system",
-    number: "02",
+    number: "03",
     title: "SD Inventory Management System",
     subtitle: "Enterprise Inventory, Order Processing & Delivery Logistics Platform",
     category: "Full-Stack Development",
@@ -95,7 +128,7 @@ export const projectsData: Project[] = [
   },
   {
     id: "medicore-hospital",
-    number: "03",
+    number: "04",
     title: "MediCore Hospital Management: Doctor Module",
     subtitle: "Doctor Administration, Secure RBAC Authentication & Appointment Scheduler",
     category: "Backend Development",
@@ -126,7 +159,7 @@ export const projectsData: Project[] = [
   },
   {
     id: "restaurant-management",
-    number: "04",
+    number: "05",
     title: "Restaurant Management System",
     subtitle: "Enterprise Full-Stack Restaurant Ordering, Table Reservation & Billing",
     category: "Full-Stack Development",
@@ -157,7 +190,7 @@ export const projectsData: Project[] = [
   },
   {
     id: "donation-management",
-    number: "05",
+    number: "06",
     title: "Donation Management System",
     subtitle: "Non-Profit Donor Tracking, Campaign Allocation & Audit Verification",
     category: "Software Testing",
@@ -188,7 +221,7 @@ export const projectsData: Project[] = [
   },
   {
     id: "safeher-safety-app",
-    number: "06",
+    number: "07",
     title: "SafeHer – Women’s Safety Mobile Application",
     subtitle: "Emergency Response, Agile Scrum Workflow & SQA Test Suite",
     category: "Software Testing",
@@ -219,7 +252,7 @@ export const projectsData: Project[] = [
   },
   {
     id: "dhaka-metro-testing",
-    number: "07",
+    number: "08",
     title: "Dhaka Metro Rail – SQA Selenium Test Automation",
     subtitle: "Formal Software Test Plan, Automated Selenium Workflows & MySQL Verification",
     category: "Software Testing",
@@ -251,7 +284,7 @@ export const projectsData: Project[] = [
   },
   {
     id: "travelgo-travel-system",
-    number: "08",
+    number: "09",
     title: "TravelGo – Travel Management System",
     subtitle: "Desktop Travel Planning, Multi-Modal Transport & Booking Engine",
     category: "Web Applications",
@@ -281,7 +314,7 @@ export const projectsData: Project[] = [
   },
   {
     id: "akhter-properties",
-    number: "09",
+    number: "10",
     title: "Akhter Properties Ltd.",
     subtitle: "Corporate Real Estate Platform with Dynamic SEO & Offline Map Support",
     category: "Full-Stack Development",
@@ -312,7 +345,7 @@ export const projectsData: Project[] = [
   },
   {
     id: "rock-energy",
-    number: "10",
+    number: "11",
     title: "Rock Energy Ltd.",
     subtitle: "Corporate Portal & Commercial E-Commerce Platform",
     category: "Full-Stack Development",
@@ -343,7 +376,7 @@ export const projectsData: Project[] = [
   },
   {
     id: "concord-ready-mix",
-    number: "11",
+    number: "12",
     title: "Concord Ready Mix & Concrete Products",
     subtitle: "Enterprise Concrete Solutions Website, REST Integrations & Telemetry",
     category: "Web Applications",
@@ -373,7 +406,7 @@ export const projectsData: Project[] = [
   },
   {
     id: "ace-advisory",
-    number: "12",
+    number: "13",
     title: "ACE Advisory",
     subtitle: "Corporate Regulatory Portal & Business Compliance Interface",
     category: "Web Applications",
@@ -401,7 +434,7 @@ export const projectsData: Project[] = [
   },
   {
     id: "solution-360",
-    number: "13",
+    number: "14",
     title: "Solution 360",
     subtitle: "Client Platform Production Testing & Quality Assurance Verification",
     category: "Software Testing",
