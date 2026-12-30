@@ -158,7 +158,9 @@ export default function ContactForm() {
               </label>
               <input
                 id="name"
+                name="name"
                 type="text"
+                autoComplete="name"
                 placeholder="e.g. Sarah Jenkins"
                 value={formData.name}
                 onChange={(e) => {
@@ -186,7 +188,9 @@ export default function ContactForm() {
               </label>
               <input
                 id="email"
+                name="email"
                 type="email"
+                autoComplete="email"
                 placeholder="e.g. sarah@company.com"
                 value={formData.email}
                 onChange={(e) => {
@@ -216,7 +220,9 @@ export default function ContactForm() {
             </label>
             <input
               id="subject"
+              name="subject"
               type="text"
+              autoComplete="off"
               placeholder="e.g. Web Development Opportunity / Project Discussion"
               value={formData.subject}
               onChange={(e) => {
@@ -245,7 +251,9 @@ export default function ContactForm() {
             </label>
             <textarea
               id="message"
+              name="message"
               rows={5}
+              autoComplete="off"
               placeholder="Tell me about your project scope, requirements, or role..."
               value={formData.message}
               onChange={(e) => {
