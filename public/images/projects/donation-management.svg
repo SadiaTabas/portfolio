@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" role="img" aria-label="Donation Management System preview">
+  <rect width="1280" height="800" fill="#171717"/>
+  <defs>
+    <pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="rgba(255,255,255,0.07)"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="800" fill="url(#g)"/>
+  <g transform="translate(140,100)">
+    <rect width="1000" height="600" rx="20" fill="#202022" stroke="#333336" stroke-width="2"/>
+    <rect width="1000" height="52" rx="20" fill="#262629"/>
+    <circle cx="34" cy="26" r="6" fill="#FF8500"/>
+    <circle cx="56" cy="26" r="6" fill="#444"/>
+    <circle cx="78" cy="26" r="6" fill="#444"/>
+    <!-- 3 Campaign Progress Cards -->
+    <g transform="translate(40,90)">
+      <rect width="290" height="190" rx="14" fill="#1A1A1C" stroke="#2D2D30"/>
+      <circle cx="44" cy="48" r="18" fill="#FF8500" fill-opacity="0.18"/>
+      <rect x="78" y="38" width="140" height="12" rx="6" fill="#F3EEEA" fill-opacity="0.8"/>
+      <rect x="78" y="60" width="90" height="8" rx="4" fill="#666"/>
+      <rect x="24" y="122" width="242" height="12" rx="6" fill="#2E2E32"/>
+      <rect x="24" y="122" width="194" height="12" rx="6" fill="#FF8500"/>
+      <rect x="24" y="150" width="80" height="10" rx="5" fill="#555"/>
+    </g>
+    <g transform="translate(355,90)">
+      <rect width="290" height="190" rx="14" fill="#1A1A1C" stroke="#2D2D30"/>
+      <circle cx="44" cy="48" r="18" fill="#22C55E" fill-opacity="0.18"/>
+      <rect x="78" y="38" width="130" height="12" rx="6" fill="#F3EEEA" fill-opacity="0.8"/>
+      <rect x="78" y="60" width="80" height="8" rx="4" fill="#666"/>
+      <rect x="24" y="122" width="242" height="12" rx="6" fill="#2E2E32"/>
+      <rect x="24" y="122" width="160" height="12" rx="6" fill="#22C55E"/>
+      <rect x="24" y="150" width="80" height="10" rx="5" fill="#555"/>
+    </g>
+    <g transform="translate(670,90)">
+      <rect width="290" height="190" rx="14" fill="#1A1A1C" stroke="#2D2D30"/>
+      <circle cx="44" cy="48" r="18" fill="#F3EEEA" fill-opacity="0.14"/>
+      <rect x="78" y="38" width="150" height="12" rx="6" fill="#F3EEEA" fill-opacity="0.8"/>
+      <rect x="78" y="60" width="96" height="8" rx="4" fill="#666"/>
+      <rect x="24" y="122" width="242" height="12" rx="6" fill="#2E2E32"/>
+      <rect x="24" y="122" width="220" height="12" rx="6" fill="#F3EEEA" fill-opacity="0.75"/>
+      <rect x="24" y="150" width="80" height="10" rx="5" fill="#555"/>
+    </g>
+    <!-- Ledger Table Wireframe -->
+    <g transform="translate(40,316)">
+      <rect width="920" height="244" rx="14" fill="#1A1A1C" stroke="#2D2D30"/>
+      <rect x="28" y="28" width="200" height="14" rx="7" fill="#FF8500"/>
+      <rect x="28" y="74" width="864" height="36" rx="8" fill="#242428"/>
+      <rect x="28" y="126" width="864" height="36" rx="8" fill="#242428"/>
+      <rect x="28" y="178" width="864" height="36" rx="8" fill="#242428"/>
+    </g>
+  </g>
+</svg>

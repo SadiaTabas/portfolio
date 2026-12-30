@@ -17,6 +17,7 @@ export interface Project {
   figmaUrl?: string;
   isClientProject: boolean;
   imagePlaceholderText: string;
+  image?: string;
 }
 
 export const projectCategories = [
@@ -59,7 +60,8 @@ export const projectsData: Project[] = [
     githubUrl: "",
     liveUrl: "https://dearly-journal.vercel.app/",
     isClientProject: false,
-    imagePlaceholderText: "Dearly Personal Digital Diary"
+    imagePlaceholderText: "Dearly Personal Digital Diary",
+    image: "/images/projects/dearly-journal.png"
   },
   {
     id: "dhaka-metro-rail",
@@ -92,7 +94,8 @@ export const projectsData: Project[] = [
     testingRepoUrl: "https://github.com/SadiaTabas/Dhaka-Metro-Testing",
     liveUrl: "https://metro-rail-dhaka.vercel.app",
     isClientProject: false,
-    imagePlaceholderText: "Dhaka Metro Rail Ticketing UI"
+    imagePlaceholderText: "Dhaka Metro Rail Ticketing UI",
+    image: "/images/projects/dhaka-metro-rail.png"
   },
   {
     id: "sd-inventory-system",
@@ -124,7 +127,8 @@ export const projectsData: Project[] = [
     githubUrl: "https://github.com/SadiaTabas/SD-Inventory-System",
     liveUrl: "https://sd-inventory.vercel.app/",
     isClientProject: false,
-    imagePlaceholderText: "SD Inventory System Dashboard"
+    imagePlaceholderText: "SD Inventory System Dashboard",
+    image: "/images/projects/sd-inventory-system.png"
   },
   {
     id: "medicore-hospital",
@@ -155,7 +159,8 @@ export const projectsData: Project[] = [
     ],
     githubUrl: "https://github.com/SadiaTabas/Medicore_Hospital_Management",
     isClientProject: false,
-    imagePlaceholderText: "MediCore Doctor Module Portal"
+    imagePlaceholderText: "MediCore Doctor Module Portal",
+    image: "/images/projects/medicore-hospital.svg"
   },
   {
     id: "restaurant-management",
@@ -186,7 +191,8 @@ export const projectsData: Project[] = [
     ],
     githubUrl: "https://github.com/SadiaTabas/Restaurant-Management-System",
     isClientProject: false,
-    imagePlaceholderText: "Restaurant Management System UI"
+    imagePlaceholderText: "Restaurant Management System UI",
+    image: "/images/projects/restaurant-management.svg"
   },
   {
     id: "donation-management",
@@ -217,7 +223,8 @@ export const projectsData: Project[] = [
     ],
     githubUrl: "https://github.com/SadiaTabas/DonationManagementSystem",
     isClientProject: false,
-    imagePlaceholderText: "Donation System Architecture & QA"
+    imagePlaceholderText: "Donation System Architecture & QA",
+    image: "/images/projects/donation-management.svg"
   },
   {
     id: "safeher-safety-app",
@@ -248,7 +255,8 @@ export const projectsData: Project[] = [
     githubUrl: "https://github.com/SadiaTabas/SafeHer-A-Women-s-Safety-Application",
     figmaUrl: "https://www.figma.com/design/7qQVsxRFS8MJngpcYm92G0/SafeHer--Community-?node-id=0-1&t=izOISIKPUTujEJ2x-0",
     isClientProject: false,
-    imagePlaceholderText: "SafeHer Women Safety UI & Figma"
+    imagePlaceholderText: "SafeHer Women Safety UI & Figma",
+    image: "/images/projects/safeher-safety-app.svg"
   },
   {
     id: "dhaka-metro-testing",
@@ -280,7 +288,8 @@ export const projectsData: Project[] = [
     githubUrl: "https://github.com/SadiaTabas/Dhaka-Metro-Testing",
     liveUrl: "https://metro-rail-dhaka.vercel.app",
     isClientProject: false,
-    imagePlaceholderText: "Dhaka Metro SQA Test Automation UI"
+    imagePlaceholderText: "Dhaka Metro SQA Test Automation UI",
+    image: "/images/projects/dhaka-metro-rail.png"
   },
   {
     id: "travelgo-travel-system",
@@ -310,7 +319,8 @@ export const projectsData: Project[] = [
     ],
     githubUrl: "https://github.com/SadiaTabas/TravelGo",
     isClientProject: false,
-    imagePlaceholderText: "TravelGo Travel Management UI"
+    imagePlaceholderText: "TravelGo Travel Management UI",
+    image: "/images/projects/travelgo-travel-system.svg"
   },
   {
     id: "akhter-properties",
@@ -341,7 +351,8 @@ export const projectsData: Project[] = [
     ],
     liveUrl: "https://akhterproperties.com",
     isClientProject: true,
-    imagePlaceholderText: "Akhter Properties Live Platform"
+    imagePlaceholderText: "Akhter Properties Live Platform",
+    image: "/images/projects/akhter-properties.svg"
   },
   {
     id: "rock-energy",
@@ -372,7 +383,8 @@ export const projectsData: Project[] = [
     ],
     liveUrl: "https://rockenergybd.com",
     isClientProject: true,
-    imagePlaceholderText: "Rock Energy E-Commerce & Portal"
+    imagePlaceholderText: "Rock Energy E-Commerce & Portal",
+    image: "/images/projects/rock-energy.png"
   },
   {
     id: "concord-ready-mix",
@@ -402,7 +414,8 @@ export const projectsData: Project[] = [
     ],
     liveUrl: "https://concordreadymix.com",
     isClientProject: true,
-    imagePlaceholderText: "Concord Ready Mix Website"
+    imagePlaceholderText: "Concord Ready Mix Website",
+    image: "/images/projects/concord-ready-mix.svg"
   },
   {
     id: "ace-advisory",
@@ -430,7 +443,8 @@ export const projectsData: Project[] = [
     ],
     liveUrl: "https://aceadvisory.biz",
     isClientProject: true,
-    imagePlaceholderText: "ACE Advisory Regulatory Portal"
+    imagePlaceholderText: "ACE Advisory Regulatory Portal",
+    image: "/images/projects/ace-advisory.svg"
   },
   {
     id: "solution-360",
@@ -461,6 +475,7 @@ export const projectsData: Project[] = [
     ],
     liveUrl: "https://solution360-bd.com/",
     isClientProject: true,
-    imagePlaceholderText: "Solution 360 QA Audit Suite"
+    imagePlaceholderText: "Solution 360 QA Audit Suite",
+    image: "/images/projects/solution-360.svg"
   }
 ];

@@ -4,6 +4,7 @@ import React, { useState, useMemo, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { projectsData, projectCategories, type Project } from "@/data/projects";
+import ProjectImage from "@/components/projects/ProjectImage";
 import {
   ExternalLink,
   Github,
@@ -174,41 +175,42 @@ function ProjectsListInner() {
                 }`}
               >
                 <div>
-                  {/* Card Banner */}
-                  <div
-                    className={`relative h-44 p-6 flex flex-col justify-between overflow-hidden ${
-                      isDearly
-                        ? "bg-gradient-to-br from-[#23202A] via-[#2C2636] to-[#1A1721]"
-                        : "bg-[#171717]"
-                    }`}
-                  >
-                    <div className="absolute inset-0 pattern-grid-dark opacity-25 pointer-events-none" />
+                  {/* Card Image Header */}
+                  <div className="relative aspect-[16/10] w-full bg-[#171717] p-5 flex flex-col justify-between overflow-hidden">
+                    <div className="absolute inset-0">
+                      <ProjectImage
+                        src={project.image}
+                        alt={project.title}
+                        fallbackLabel={project.imagePlaceholderText}
+                        imgClassName="transition-transform duration-500 ease-out group-hover:scale-105"
+                        priority={project.id === "dearly-journal"}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#171717]/95 via-[#171717]/45 to-[#171717]/60" />
+                    </div>
 
                     <div className="relative z-10 flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono font-bold text-[#FF8500] flex items-center gap-1">
+                      <span className="text-[11px] font-mono font-bold text-[#FF8500] flex items-center gap-1 drop-shadow-sm">
                         {isDearly && <Sparkles className="w-3 h-3" />}
-                        {isDearly ? "FEATURED" : `PROJECT ${project.number}`}
+                        {isDearly ? "FEATURED · 01" : `PROJECT ${project.number}`}
                       </span>
-                      <div className="flex items-center gap-1.5">
-                        {hasLive && (
-                          <span className="text-[10px] font-extrabold uppercase tracking-wider bg-green-500 text-white px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                            LIVE
-                          </span>
-                        )}
-                      </div>
+                      {hasLive && (
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider bg-green-600/95 text-white px-2.5 py-0.5 rounded-full flex items-center gap-1 shrink-0 shadow-sm">
+                          <span className="w-1.5 h-1.5 rounded-full bg-white" />
+                          LIVE
+                        </span>
+                      )}
                     </div>
 
                     <div className="relative z-10">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 block mb-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-white/80 block mb-1 drop-shadow-sm">
                         {project.category}
                       </span>
-                      <h3 className="text-lg font-extrabold text-white group-hover:text-[#FF8500] transition-colors line-clamp-2 leading-snug">
+                      <h3 className="text-lg font-extrabold text-white group-hover:text-[#FF8500] transition-colors leading-snug drop-shadow-sm">
                         {project.title}
                       </h3>
                     </div>
 
-                    <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#FF8500] transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
+                    <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#FF8500] transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left z-10" />
                   </div>
 
                   {/* Body */}
@@ -329,38 +331,46 @@ function ProjectsListInner() {
               className="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-2xl border border-[#E3DDD6]"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Modal Header */}
-              <div className="sticky top-0 z-10 bg-[#171717] text-white p-6 sm:p-8 flex items-start justify-between gap-4 border-b border-[#2A2A2A]">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 mb-2">
-                    <span className="text-[11px] font-mono font-bold text-[#FF8500]">
-                      PROJECT {activeModalProject.number}
-                    </span>
-                    <span className="text-[10px] font-bold uppercase tracking-wider bg-white/10 px-2 py-0.5 rounded">
-                      {activeModalProject.category}
-                    </span>
-                    {activeModalProject.liveUrl && (
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider bg-green-500 text-white px-2 py-0.5 rounded-full">
-                        LIVE
-                      </span>
-                    )}
-                  </div>
-                  <h2 id="modal-project-title" className="text-xl sm:text-2xl font-extrabold text-white leading-tight">
-                    {activeModalProject.title}
-                  </h2>
-                  <p className="text-xs text-[#FF8500] mt-1 font-medium">
-                    {activeModalProject.subtitle}
-                  </p>
-                </div>
+              {/* Modal Image Header */}
+              <div className="relative aspect-[16/9] sm:h-56 w-full bg-[#171717] overflow-hidden border-b border-[#2A2A2A]">
+                <ProjectImage
+                  src={activeModalProject.image}
+                  alt={activeModalProject.title}
+                  fallbackLabel={activeModalProject.imagePlaceholderText}
+                  priority
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#171717]/95 via-[#171717]/40 to-[#171717]/50" />
 
                 <button
                   type="button"
                   onClick={() => setActiveModalProject(null)}
-                  className="p-2 rounded-full bg-white/10 hover:bg-[#FF8500] text-white transition-colors shrink-0"
+                  className="absolute top-4 right-4 z-20 p-2 rounded-full bg-black/50 backdrop-blur-sm hover:bg-[#FF8500] text-white transition-colors shrink-0 border border-white/15"
                   aria-label="Close project details"
                 >
                   <X className="w-5 h-5" />
                 </button>
+
+                <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 z-10">
+                  <div className="flex flex-wrap items-center gap-2 mb-2">
+                    <span className="text-[11px] font-mono font-bold text-[#FF8500]">
+                      PROJECT {activeModalProject.number}
+                    </span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider bg-white/15 backdrop-blur-sm text-white px-2 py-0.5 rounded">
+                      {activeModalProject.category}
+                    </span>
+                    {activeModalProject.liveUrl && (
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider bg-green-600 text-white px-2 py-0.5 rounded-full">
+                        LIVE
+                      </span>
+                    )}
+                  </div>
+                  <h2 id="modal-project-title" className="text-xl sm:text-2xl font-extrabold text-white leading-tight drop-shadow-sm">
+                    {activeModalProject.title}
+                  </h2>
+                  <p className="text-xs text-[#FF8500] mt-1 font-medium drop-shadow-sm">
+                    {activeModalProject.subtitle}
+                  </p>
+                </div>
               </div>
 
               {/* Modal Body */}

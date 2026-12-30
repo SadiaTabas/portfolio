@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, ExternalLink, Github, Globe, Shield } from "lucide-react";
 import { projectsData } from "@/data/projects";
+import ProjectImage from "@/components/projects/ProjectImage";
 import { Reveal, StaggerGrid, StaggerItem } from "@/components/ui/MotionPrimitives";
 
 export default function HomeFeaturedProjects() {
@@ -49,25 +50,25 @@ export default function HomeFeaturedProjects() {
               <StaggerItem key={project.id} className="h-full">
                 <div className="bg-white rounded-2xl overflow-hidden border border-[#E3DDD6] shadow-sm hover:shadow-xl hover:border-[#FF8500]/60 transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1 h-full">
                   <div>
-                    {/* Visual Banner */}
-                    <div
-                      className={`relative h-44 p-6 flex flex-col justify-between overflow-hidden ${
-                        isDearly
-                          ? "bg-gradient-to-br from-[#23202A] via-[#2C2636] to-[#1A1721]"
-                          : "bg-[#171717]"
-                      }`}
-                    >
-                      <div className="absolute inset-0 pattern-grid-dark opacity-25 pointer-events-none" />
-                      {isDearly && (
-                        <div className="absolute -bottom-8 -right-6 w-28 h-28 rounded-full bg-[#C9A86A]/15 blur-2xl pointer-events-none" />
-                      )}
+                    {/* Visual Image Header */}
+                    <div className="relative aspect-[16/10] w-full bg-[#171717] p-5 flex flex-col justify-between overflow-hidden">
+                      <div className="absolute inset-0">
+                        <ProjectImage
+                          src={project.image}
+                          alt={project.title}
+                          fallbackLabel={project.imagePlaceholderText}
+                          imgClassName="transition-transform duration-500 ease-out group-hover:scale-105"
+                          priority={idx === 0}
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#171717]/95 via-[#171717]/45 to-[#171717]/60" />
+                      </div>
 
                       <div className="relative z-10 flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-mono font-bold text-[#FF8500]">
+                        <span className="text-[11px] font-mono font-bold text-[#FF8500] drop-shadow-sm">
                           {isDearly ? "FEATURED · 01" : `PROJECT ${project.number}`}
                         </span>
                         {hasLive && (
-                          <span className="text-[10px] font-extrabold uppercase tracking-wider bg-green-500 text-white px-2.5 py-0.5 rounded-full flex items-center gap-1 shrink-0">
+                          <span className="text-[10px] font-extrabold uppercase tracking-wider bg-green-600/95 text-white px-2.5 py-0.5 rounded-full flex items-center gap-1 shrink-0 shadow-sm">
                             <span className="w-1.5 h-1.5 rounded-full bg-white" />
                             LIVE
                           </span>
@@ -75,15 +76,15 @@ export default function HomeFeaturedProjects() {
                       </div>
 
                       <div className="relative z-10">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 block mb-1">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-white/80 block mb-1 drop-shadow-sm">
                           {project.category}
                         </span>
-                        <h3 className="text-lg font-extrabold text-white group-hover:text-[#FF8500] transition-colors line-clamp-2 leading-snug">
+                        <h3 className="text-lg font-extrabold text-white group-hover:text-[#FF8500] transition-colors leading-snug drop-shadow-sm">
                           {project.title}
                         </h3>
                       </div>
 
-                      <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#FF8500] transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
+                      <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#FF8500] transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left z-10" />
                     </div>
 
                     {/* Body */}

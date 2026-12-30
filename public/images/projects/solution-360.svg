@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" role="img" aria-label="Solution 360 QA audit platform preview">
+  <rect width="1280" height="800" fill="#171717"/>
+  <defs>
+    <pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="rgba(255,255,255,0.07)"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="800" fill="url(#g)"/>
+  <g transform="translate(140,100)">
+    <rect width="1000" height="600" rx="20" fill="#202022" stroke="#333336" stroke-width="2"/>
+    <rect width="1000" height="52" rx="20" fill="#262629"/>
+    <circle cx="34" cy="26" r="6" fill="#FF8500"/>
+    <circle cx="56" cy="26" r="6" fill="#444"/>
+    <circle cx="78" cy="26" r="6" fill="#444"/>
+    <!-- 3 Audit Rings -->
+    <g transform="translate(200,240)">
+      <circle r="86" fill="none" stroke="#2D2D32" stroke-width="14"/>
+      <circle r="86" fill="none" stroke="#22C55E" stroke-width="14" stroke-linecap="round" stroke-dasharray="470 540" transform="rotate(-90)"/>
+      <path d="M-18 2 L-4 16 L22 -14" fill="none" stroke="#22C55E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(500,240)">
+      <circle r="86" fill="none" stroke="#2D2D32" stroke-width="14"/>
+      <circle r="86" fill="none" stroke="#FF8500" stroke-width="14" stroke-linecap="round" stroke-dasharray="420 540" transform="rotate(-90)"/>
+      <circle r="14" fill="#FF8500"/>
+    </g>
+    <g transform="translate(800,240)">
+      <circle r="86" fill="none" stroke="#2D2D32" stroke-width="14"/>
+      <circle r="86" fill="none" stroke="#F3EEEA" stroke-opacity="0.85" stroke-width="14" stroke-linecap="round" stroke-dasharray="445 540" transform="rotate(-90)"/>
+      <rect x="-26" y="-6" width="52" height="12" rx="6" fill="#F3EEEA" fill-opacity="0.8"/>
+    </g>
+    <!-- QA Checklist Rows -->
+    <g transform="translate(60,382)">
+      <rect width="880" height="172" rx="14" fill="#1A1A1C" stroke="#2D2D30"/>
+      <circle cx="42" cy="48" r="8" fill="#22C55E"/>
+      <rect x="68" y="42" width="320" height="12" rx="6" fill="#F3EEEA" fill-opacity="0.7"/>
+      <rect x="740" y="38" width="106" height="20" rx="10" fill="#22C55E" fill-opacity="0.22"/>
+      <circle cx="42" cy="92" r="8" fill="#22C55E"/>
+      <rect x="68" y="86" width="380" height="12" rx="6" fill="#F3EEEA" fill-opacity="0.7"/>
+      <rect x="740" y="82" width="106" height="20" rx="10" fill="#22C55E" fill-opacity="0.22"/>
+      <circle cx="42" cy="136" r="8" fill="#FF8500"/>
+      <rect x="68" y="130" width="290" height="12" rx="6" fill="#F3EEEA" fill-opacity="0.7"/>
+      <rect x="740" y="126" width="106" height="20" rx="10" fill="#FF8500" fill-opacity="0.22"/>
+    </g>
+  </g>
+</svg>

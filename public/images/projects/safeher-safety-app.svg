@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" role="img" aria-label="SafeHer mobile app wireframe preview">
+  <rect width="1280" height="800" fill="#171717"/>
+  <defs>
+    <pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="rgba(255,255,255,0.07)"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="800" fill="url(#g)"/>
+  <!-- Phone Mockup Left -->
+  <g transform="translate(310,95)">
+    <rect width="290" height="610" rx="40" fill="#202024" stroke="#444" stroke-width="4"/>
+    <rect x="100" y="18" width="90" height="18" rx="9" fill="#171717"/>
+    <rect x="22" y="64" width="246" height="220" rx="22" fill="#282230" stroke="#7E57C2" stroke-opacity="0.5"/>
+    <circle cx="145" cy="174" r="64" fill="#FF8500" fill-opacity="0.18" stroke="#FF8500" stroke-width="3"/>
+    <circle cx="145" cy="174" r="38" fill="#FF8500"/>
+    <rect x="22" y="314" width="246" height="64" rx="14" fill="#2A2A2E"/>
+    <rect x="22" y="394" width="246" height="64" rx="14" fill="#2A2A2E"/>
+    <rect x="22" y="474" width="246" height="64" rx="14" fill="#2A2A2E"/>
+  </g>
+  <!-- Phone Mockup Right -->
+  <g transform="translate(680,145)">
+    <rect width="280" height="540" rx="38" fill="#202024" stroke="#3A3A3E" stroke-width="4"/>
+    <rect x="20" y="46" width="240" height="210" rx="18" fill="#1B2226" stroke="#2F3B40"/>
+    <path d="M50 210 Q 110 120 180 140 T 240 80" fill="none" stroke="#FF8500" stroke-width="3" stroke-dasharray="6 6"/>
+    <circle cx="180" cy="140" r="8" fill="#FF8500"/>
+    <rect x="20" y="286" width="112" height="90" rx="14" fill="#2A2A2E"/>
+    <rect x="148" y="286" width="112" height="90" rx="14" fill="#2A2A2E"/>
+    <rect x="20" y="400" width="240" height="90" rx="14" fill="#282230" stroke="#7E57C2" stroke-opacity="0.4"/>
+  </g>
+</svg>
