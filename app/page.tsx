@@ -1,6 +1,7 @@
 import Hero from "@/components/sections/Hero";
 import HomeCapabilities from "@/components/sections/HomeCapabilities";
 import HomeFeaturedProjects from "@/components/sections/HomeFeaturedProjects";
+import IntroJourneyLoader from "@/components/sections/IntroJourneyLoader";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/ui/MotionPrimitives";
@@ -8,6 +9,7 @@ import { Reveal } from "@/components/ui/MotionPrimitives";
 export default function HomePage() {
   return (
     <>
+      <IntroJourneyLoader />
       <Hero />
       <HomeCapabilities />
       <HomeFeaturedProjects />
