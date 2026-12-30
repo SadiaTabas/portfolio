@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Education | Tabassum Aktar Sadia",
   description:
     "Academic qualifications and honors of Tabassum Aktar Sadia — BSc in CSE at AIUB (CGPA 3.97/4.00) and Dean's Honorable Mention.",
+  alternates: { canonical: "/education" },
 };
 
 export default function EducationPage() {

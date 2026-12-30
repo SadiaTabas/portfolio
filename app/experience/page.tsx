@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Experience | Tabassum Aktar Sadia",
   description:
     "Web Development Intern experience of Tabassum Aktar Sadia at Dcastalia Limited (Webcare Studio) across 7+ production client platforms.",
+  alternates: { canonical: "/experience" },
 };
 
 const categoryIcons = [Code2, Cpu, ShieldAlert, Search, GitBranch];

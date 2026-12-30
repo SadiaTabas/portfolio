@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Projects | Tabassum Aktar Sadia",
   description: `Explore ${projectsData.length} software engineering projects by Tabassum Aktar Sadia including Dearly Digital Diary, Dhaka Metro Rail, SD Inventory, and production client platforms.`,
+  alternates: { canonical: "/projects" },
 };
 
 export default function ProjectsPage() {

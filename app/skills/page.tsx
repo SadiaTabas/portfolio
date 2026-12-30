@@ -18,6 +18,7 @@ export const metadata: Metadata = {
   title: "Skills | Tabassum Aktar Sadia",
   description:
     "Technical toolkit of Tabassum Aktar Sadia across Frontend (Next.js, React), Backend (Laravel, NestJS, ASP.NET Core), Databases, SQA Testing, and SEO.",
+  alternates: { canonical: "/skills" },
 };
 
 const iconMap = {

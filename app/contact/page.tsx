@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Contact | Tabassum Aktar Sadia",
   description:
     "Get in touch with Tabassum Aktar Sadia for full-stack development, backend API engineering, and software quality assurance opportunities.",
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {

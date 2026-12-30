@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "About | Tabassum Aktar Sadia",
   description:
     "Learn about Tabassum Aktar Sadia — Computer Science & Engineering graduate from AIUB specializing in full-stack web development, backend APIs, and software quality assurance.",
+  alternates: { canonical: "/about" },
 };
 
 export default function AboutPage() {
