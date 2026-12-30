@@ -3,9 +3,10 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Download, ChevronDown, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Download, ChevronDown, Github, Linkedin, Mail } from "lucide-react";
 import { motion } from "framer-motion";
 import { profileData } from "@/data/profile";
+import { socialsData } from "@/data/socials";
 import {
   HeroEntrance,
   AnimatedCounter,
@@ -62,13 +63,13 @@ export default function Hero() {
             </HeroEntrance>
 
             <HeroEntrance delay={0.2}>
-              <p className="text-base sm:text-lg text-[#555555] leading-relaxed max-w-xl mb-8">
+              <p className="text-base sm:text-lg text-[#555555] leading-relaxed max-w-xl mb-7">
                 Computer Science &amp; Engineering graduate crafting responsive web apps, reliable backend APIs, and quality-tested digital products.
               </p>
             </HeroEntrance>
 
             <HeroEntrance delay={0.28}>
-              <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-10">
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-5">
                 <Link
                   href="/projects"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#171717] text-white font-bold text-xs sm:text-sm uppercase tracking-wider hover:bg-[#FF8500] transition-colors duration-200 shadow-md hover:shadow-lg active:scale-95 group"
@@ -92,6 +93,38 @@ export default function Hero() {
                 >
                   <Download className="w-4 h-4 text-[#FF8500]" />
                   <span>Download CV</span>
+                </a>
+              </div>
+
+              {/* Immediately Visible Social & Contact Profiles */}
+              <div className="flex flex-wrap items-center gap-2.5 mb-9">
+                <a
+                  href={socialsData.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Visit Tabassum Aktar Sadia on GitHub"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/90 hover:bg-[#171717] text-[#171717] hover:text-white border border-[#DDD5CC] hover:border-[#171717] text-xs font-bold transition-colors shadow-sm"
+                >
+                  <Github className="w-4 h-4 shrink-0" />
+                  <span>GitHub</span>
+                </a>
+                <a
+                  href={socialsData.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Connect with Tabassum Aktar Sadia on LinkedIn"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/90 hover:bg-[#0A66C2] text-[#171717] hover:text-white border border-[#DDD5CC] hover:border-[#0A66C2] text-xs font-bold transition-colors shadow-sm"
+                >
+                  <Linkedin className="w-4 h-4 shrink-0" />
+                  <span>LinkedIn</span>
+                </a>
+                <a
+                  href={`mailto:${socialsData.email}`}
+                  aria-label={`Email ${socialsData.email}`}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/90 hover:bg-[#FF8500] text-[#171717] hover:text-white border border-[#DDD5CC] hover:border-[#FF8500] text-xs font-bold transition-colors shadow-sm"
+                >
+                  <Mail className="w-4 h-4 shrink-0" />
+                  <span className="break-all">{socialsData.email}</span>
                 </a>
               </div>
             </HeroEntrance>
@@ -167,25 +200,6 @@ export default function Hero() {
                 </div>
               </motion.div>
             </div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.45, ease: EDITORIAL_EASE }}
-              className="mt-5 bg-white py-2.5 px-4 rounded-xl shadow-md border border-[#E3DDD6] z-20 flex items-center gap-2.5"
-            >
-              <div className="w-8 h-8 rounded-full bg-[#FF8500]/15 flex items-center justify-center text-[#FF8500] shrink-0">
-                <CheckCircle2 className="w-4 h-4" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[11px] font-bold text-[#171717] leading-tight">
-                  Dcastalia Limited
-                </span>
-                <span className="text-[10px] text-[#777777]">
-                  Web Development Intern
-                </span>
-              </div>
-            </motion.div>
           </div>
         </div>
 

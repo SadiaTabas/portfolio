@@ -1,7 +1,6 @@
 import Hero from "@/components/sections/Hero";
 import HomeCapabilities from "@/components/sections/HomeCapabilities";
 import HomeFeaturedProjects from "@/components/sections/HomeFeaturedProjects";
-import HomeExperienceSnapshot from "@/components/sections/HomeExperienceSnapshot";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/ui/MotionPrimitives";
@@ -12,7 +11,6 @@ export default function HomePage() {
       <Hero />
       <HomeCapabilities />
       <HomeFeaturedProjects />
-      <HomeExperienceSnapshot />
 
       {/* Contact CTA */}
       <section className="py-16 sm:py-20 bg-[#F3EEEA] border-t border-[#DDD5CC]">

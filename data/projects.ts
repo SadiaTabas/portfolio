@@ -14,6 +14,7 @@ export interface Project {
   githubUrl?: string;
   testingRepoUrl?: string;
   liveUrl?: string;
+  liveVerified?: boolean;
   figmaUrl?: string;
   isClientProject: boolean;
   imagePlaceholderText: string;
@@ -59,6 +60,7 @@ export const projectsData: Project[] = [
     ],
     githubUrl: "",
     liveUrl: "https://dearly-journal.vercel.app/",
+    liveVerified: true,
     isClientProject: false,
     imagePlaceholderText: "Dearly Personal Digital Diary",
     image: "/images/projects/dearly-journal.png"
@@ -92,7 +94,8 @@ export const projectsData: Project[] = [
     ],
     githubUrl: "https://github.com/SadiaTabas/Dhaka-Metro-Rail",
     testingRepoUrl: "https://github.com/SadiaTabas/Dhaka-Metro-Testing",
-    liveUrl: "https://metro-rail-dhaka.vercel.app",
+    liveUrl: "https://metro-rail-dhaka.vercel.app/",
+    liveVerified: true,
     isClientProject: false,
     imagePlaceholderText: "Dhaka Metro Rail Ticketing UI",
     image: "/images/projects/dhaka-metro-rail.png"
@@ -126,6 +129,7 @@ export const projectsData: Project[] = [
     ],
     githubUrl: "https://github.com/SadiaTabas/SD-Inventory-System",
     liveUrl: "https://sd-inventory.vercel.app/",
+    liveVerified: true,
     isClientProject: false,
     imagePlaceholderText: "SD Inventory System Dashboard",
     image: "/images/projects/sd-inventory-system.png"
@@ -286,7 +290,8 @@ export const projectsData: Project[] = [
       "Target Live System Deployed on Vercel: https://metro-rail-dhaka.vercel.app"
     ],
     githubUrl: "https://github.com/SadiaTabas/Dhaka-Metro-Testing",
-    liveUrl: "https://metro-rail-dhaka.vercel.app",
+    liveUrl: "https://metro-rail-dhaka.vercel.app/",
+    liveVerified: true,
     isClientProject: false,
     imagePlaceholderText: "Dhaka Metro SQA Test Automation UI",
     image: "/images/projects/dhaka-metro-rail.png"
@@ -325,15 +330,15 @@ export const projectsData: Project[] = [
   {
     id: "akhter-properties",
     number: "10",
-    title: "Akhter Properties Ltd.",
+    title: "Akter Properties Ltd.",
     subtitle: "Corporate Real Estate Platform with Dynamic SEO & Offline Map Support",
     category: "Full-Stack Development",
     allCategories: ["Full-Stack Development", "Web Applications", "Software Testing"],
     primarySource: "Client Platform at Dcastalia",
     technologies: ["Next.js", "React.js", "Laravel CMS", "Lighthouse", "Screaming Frog", "Schema Validator"],
-    description: "A premier corporate real estate platform featuring interactive property discovery, technical SEO features, and accessibility compliance.",
+    description: "Contributed to the development and technical SEO improvements of this corporate real estate platform during my internship at Dcastalia.",
     longDescription:
-      "Delivered for one of Bangladesh's distinguished property developers during internship at Dcastalia. Engineered technical SEO capabilities including dynamic XML sitemaps, robots.txt, llms.txt, and JSON-LD schema. Resolved Next.js SSR hydration bugs, implemented interactive vector maps with offline tile support, and validated performance through Lighthouse and Screaming Frog.",
+      "Contributed to the development and improvement of this client platform during my professional experience at Dcastalia Limited. Worked on technical SEO capabilities including dynamic XML sitemaps, robots.txt, llms.txt, and JSON-LD schema, resolved Next.js SSR hydration bugs, supported interactive vector maps with offline tile support, and validated performance via Lighthouse and Screaming Frog.",
     features: [
       "Dynamic XML sitemap generator supporting deep nested property listings",
       "Configured robots.txt and llms.txt crawler permissions for search engines and AI agents",
@@ -349,10 +354,11 @@ export const projectsData: Project[] = [
       "JSON-LD Real Estate Schema verified with Schema Markup Validator",
       "Lighthouse Accessibility Optimization achieving high performance marks"
     ],
-    liveUrl: "https://akhterproperties.com",
+    liveUrl: "https://www.akterproperties.com/",
+    liveVerified: true,
     isClientProject: true,
-    imagePlaceholderText: "Akhter Properties Live Platform",
-    image: "/images/projects/akhter-properties.svg"
+    imagePlaceholderText: "Akter Properties Live Platform",
+    image: "/images/projects/akter-properties.png"
   },
   {
     id: "rock-energy",
@@ -363,9 +369,9 @@ export const projectsData: Project[] = [
     allCategories: ["Full-Stack Development", "Backend Development", "Web Applications"],
     primarySource: "Client Platform at Dcastalia",
     technologies: ["Next.js", "React.js", "Laravel", "PHP", "MySQL", "REST APIs", "GitLab CI/CD", "OWASP ZAP"],
-    description: "A high-traffic corporate portal and e-commerce platform for industrial and commercial energy products with automated order pipelines.",
+    description: "Contributed to the development and improvement of this corporate portal and e-commerce platform during my internship at Dcastalia.",
     longDescription:
-      "Created during internship at Dcastalia to unite corporate identity with online ordering. Developed Laravel CMS workflows for order management, customer profiles, and delivery status tracking. Integrated Next.js APIs with null-safe data handling, fixed React SSR hydration errors, configured GitLab CI/CD, and executed OWASP ZAP security testing.",
+      "Contributed to the development and improvement of this client platform during my professional experience at Dcastalia Limited. Supported Laravel CMS workflows for order management, customer profiles, and delivery status tracking, integrated Next.js APIs with null-safe data handling, fixed SSR hydration issues, and performed OWASP ZAP security testing.",
     features: [
       "Laravel CMS order processing pipeline with delivery status transitions",
       "Customer authentication, account history, and invoice records",
@@ -381,7 +387,8 @@ export const projectsData: Project[] = [
       "Security Audited via OWASP ZAP Vulnerability Scanning",
       "Optimized Product Catalog Async Data Fetching with Skeleton Placeholders"
     ],
-    liveUrl: "https://rockenergybd.com",
+    liveUrl: "https://www.relbd.com/",
+    liveVerified: true,
     isClientProject: true,
     imagePlaceholderText: "Rock Energy E-Commerce & Portal",
     image: "/images/projects/rock-energy.png"
@@ -389,15 +396,15 @@ export const projectsData: Project[] = [
   {
     id: "concord-ready-mix",
     number: "12",
-    title: "Concord Ready Mix & Concrete Products",
+    title: "Concord Concrete Products",
     subtitle: "Enterprise Concrete Solutions Website, REST Integrations & Telemetry",
     category: "Web Applications",
     allCategories: ["Web Applications", "Full-Stack Development"],
     primarySource: "Client Platform at Dcastalia",
     technologies: ["Next.js", "React.js", "REST APIs", "JSON-LD Schema", "GA4", "Google Search Console"],
-    description: "Corporate website for a premier industrial concrete manufacturer featuring API-driven specifications and search analytics integration.",
+    description: "Contributed to API-driven features, technical SEO, and analytics integration for this client platform during my internship at Dcastalia.",
     longDescription:
-      "Delivered API-driven content workflows and technical SEO for Concord Ready Mix at Dcastalia. Integrated Next.js with REST APIs, implemented dynamic meta tags, canonical URLs, and JSON-LD schema. Integrated Google Analytics 4 (GA4) and Google Search Console (GSC) for live search performance monitoring.",
+      "Contributed to the development and improvement of this client platform during my professional experience at Dcastalia Limited. Worked on API-driven content workflows, dynamic metadata, canonical URLs, JSON-LD schema, and GA4 / Google Search Console telemetry.",
     features: [
       "API-driven product catalog with technical concrete grade specifications",
       "Dynamic Next.js generateMetadata implementation with canonical URL binding",
@@ -412,10 +419,11 @@ export const projectsData: Project[] = [
       "Telemetry Pipelines linking GA4 and Google Search Console",
       "Mobile-First Responsive Layout with Cross-Browser Compatibility"
     ],
-    liveUrl: "https://concordreadymix.com",
+    liveUrl: "https://concordconcreteproducts.com/",
+    liveVerified: true,
     isClientProject: true,
-    imagePlaceholderText: "Concord Ready Mix Website",
-    image: "/images/projects/concord-ready-mix.svg"
+    imagePlaceholderText: "Concord Concrete Products Website",
+    image: "/images/projects/concord-concrete.png"
   },
   {
     id: "ace-advisory",
@@ -426,9 +434,9 @@ export const projectsData: Project[] = [
     allCategories: ["Web Applications", "Software Testing"],
     primarySource: "Client Platform at Dcastalia",
     technologies: ["Next.js", "React.js", "JavaScript", "Responsive UI", "Cross-Browser Testing"],
-    description: "A corporate and regulatory advisory portal providing legal updates, tax compliance bulletins, and advisory services.",
+    description: "Contributed to frontend refinements, date-filtering fixes, and cross-browser testing for this client platform during my internship at Dcastalia.",
     longDescription:
-      "Refined frontend usability and resolved critical functional defects for ACE Advisory during Dcastalia internship. Fixed complex regulatory date-filtering logic, resolved sticky navigation tab overlaps, and conducted comprehensive cross-browser and mobile responsive testing.",
+      "Contributed to the development and improvement of this client platform during my professional experience at Dcastalia Limited. Resolved regulatory date-filtering defects, fixed sticky navigation tab overlaps, and performed cross-browser and mobile responsive testing.",
     features: [
       "Resolved regulatory calendar date-filtering bugs for compliance archives",
       "Fixed sticky navigation tab overlap issues across mobile viewports",
@@ -441,7 +449,8 @@ export const projectsData: Project[] = [
       "Cross-Browser Responsive Layout Verification",
       "Optimized Mobile Reading UX for Regulatory Documents"
     ],
-    liveUrl: "https://aceadvisory.biz",
+    liveUrl: "https://aceadvisory.biz/",
+    liveVerified: true,
     isClientProject: true,
     imagePlaceholderText: "ACE Advisory Regulatory Portal",
     image: "/images/projects/ace-advisory.svg"
@@ -455,9 +464,9 @@ export const projectsData: Project[] = [
     allCategories: ["Software Testing"],
     primarySource: "QA Audit Platform at Dcastalia",
     technologies: ["Postman", "Lighthouse", "OWASP ZAP", "Cross-Browser Testing", "Microsoft Clarity"],
-    description: "Client platform production testing, SQA validation, accessibility remediation, and user experience telemetry.",
+    description: "Contributed to quality assurance testing, API validation, and accessibility auditing for this client platform during my internship at Dcastalia.",
     longDescription:
-      "As recorded in the SQT CV, Solution 360 was one of the production client platforms audited for quality, security, and usability. Validated form workflows, verified REST API integrations with Postman, conducted accessibility reviews via Lighthouse, and monitored user session telemetry with Microsoft Clarity.",
+      "Contributed to the testing and quality improvement of this client platform during my professional experience at Dcastalia Limited. Validated form workflows, verified REST API integrations with Postman, conducted accessibility reviews via Lighthouse, and reviewed user session telemetry with Microsoft Clarity.",
     features: [
       "Live production platform audited and verified at https://solution360-bd.com/",
       "Comprehensive manual functional and regression testing across key user journeys",
@@ -474,6 +483,7 @@ export const projectsData: Project[] = [
       "User Session Telemetry Analysis via Microsoft Clarity"
     ],
     liveUrl: "https://solution360-bd.com/",
+    liveVerified: true,
     isClientProject: true,
     imagePlaceholderText: "Solution 360 QA Audit Suite",
     image: "/images/projects/solution-360.svg"

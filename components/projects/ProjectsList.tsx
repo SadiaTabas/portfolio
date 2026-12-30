@@ -16,6 +16,8 @@ import {
   Info,
   Globe,
   Sparkles,
+  Briefcase,
+  User,
 } from "lucide-react";
 import { EDITORIAL_EASE } from "@/components/ui/MotionPrimitives";
 
@@ -31,13 +33,176 @@ function FigmaIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
   );
 }
 
+type ScopeFilter = "all" | "personal" | "client";
+
+function ProjectCard({
+  project,
+  onOpenModal,
+}: {
+  project: Project;
+  onOpenModal: (p: Project) => void;
+}) {
+  const hasGithub = Boolean(project.githubUrl?.trim());
+  const hasLive = Boolean(project.liveUrl?.trim() && project.liveVerified);
+  const isDearly = project.id === "dearly-journal";
+
+  return (
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
+      id={project.id}
+      className={`bg-white rounded-2xl overflow-hidden border shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1 ${
+        isDearly
+          ? "border-[#FF8500]/50 ring-1 ring-[#FF8500]/20"
+          : "border-[#E3DDD6] hover:border-[#FF8500]/60"
+      }`}
+    >
+      <div>
+        {/* Card Image Header */}
+        <div className="relative aspect-[16/10] w-full bg-[#171717] p-5 flex flex-col justify-between overflow-hidden">
+          <div className="absolute inset-0">
+            <ProjectImage
+              src={project.image}
+              alt={project.title}
+              fallbackLabel={project.imagePlaceholderText}
+              imgClassName="transition-transform duration-500 ease-out group-hover:scale-105"
+              priority={isDearly}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#171717]/95 via-[#171717]/45 to-[#171717]/60" />
+          </div>
+
+          <div className="relative z-10 flex items-center justify-between gap-2">
+            <span className="text-[11px] font-mono font-bold text-[#FF8500] flex items-center gap-1 drop-shadow-sm">
+              {isDearly && <Sparkles className="w-3 h-3" />}
+              {isDearly
+                ? "FEATURED · 01"
+                : project.isClientProject
+                ? `CLIENT · ${project.number}`
+                : `PROJECT ${project.number}`}
+            </span>
+            {hasLive && (
+              <span className="text-[10px] font-extrabold uppercase tracking-wider bg-green-600/95 text-white px-2.5 py-0.5 rounded-full flex items-center gap-1 shrink-0 shadow-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-white" />
+                LIVE
+              </span>
+            )}
+          </div>
+
+          <div className="relative z-10">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-white/80 block mb-1 drop-shadow-sm">
+              {project.category}
+            </span>
+            <h3 className="text-lg font-extrabold text-white group-hover:text-[#FF8500] transition-colors leading-snug drop-shadow-sm">
+              {project.title}
+            </h3>
+          </div>
+
+          <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#FF8500] transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left z-10" />
+        </div>
+
+        {/* Body */}
+        <div className="p-6">
+          <p className="text-sm text-[#555555] leading-relaxed mb-5 line-clamp-3">
+            {project.description}
+          </p>
+
+          <div className="flex flex-wrap gap-1.5">
+            {project.technologies.slice(0, 4).map((tech) => (
+              <span
+                key={tech}
+                className="text-[11px] font-medium px-2.5 py-0.5 rounded bg-[#F3EEEA] text-[#444444] border border-[#E8E2DC]"
+              >
+                {tech}
+              </span>
+            ))}
+            {project.technologies.length > 4 && (
+              <span className="text-[10px] px-1.5 py-0.5 text-[#888888] self-center">
+                +{project.technologies.length - 4}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Actions */}
+      <div className="px-6 pb-6 pt-4 border-t border-[#F0EBE5] flex items-center justify-between gap-2 mt-auto">
+        <button
+          type="button"
+          onClick={() => onOpenModal(project)}
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#171717] hover:text-[#FF8500] transition-colors whitespace-nowrap"
+        >
+          <span>View Details</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </button>
+
+        <div className="flex items-center gap-1.5">
+          {hasGithub && (
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2 rounded-full bg-[#F3EEEA] text-[#171717] hover:bg-[#171717] hover:text-white transition-colors"
+              title="GitHub Repository"
+              aria-label={`GitHub repository for ${project.title}`}
+            >
+              <Github className="w-3.5 h-3.5" />
+            </a>
+          )}
+
+          {project.testingRepoUrl && (
+            <a
+              href={project.testingRepoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2 rounded-full bg-[#FFF2E5] text-[#FF8500] hover:bg-[#FF8500] hover:text-white transition-colors"
+              title="Selenium SQA Testing Repository"
+              aria-label={`Testing repository for ${project.title}`}
+            >
+              <Shield className="w-3.5 h-3.5" />
+            </a>
+          )}
+
+          {project.figmaUrl && (
+            <a
+              href={project.figmaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2 rounded-full bg-[#F3EEEA] text-[#171717] hover:bg-[#A259FF] hover:text-white transition-colors"
+              title="Figma Prototype"
+              aria-label={`Figma prototype for ${project.title}`}
+            >
+              <FigmaIcon className="w-3.5 h-3.5" />
+            </a>
+          )}
+
+          {hasLive && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#FF8500] text-white hover:bg-[#E67700] transition-colors text-[11px] font-bold whitespace-nowrap"
+              aria-label={`Visit live website for ${project.title}`}
+            >
+              <Globe className="w-3 h-3" />
+              <span>Live Site</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          )}
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
 function ProjectsListInner() {
   const searchParams = useSearchParams();
+  const [scopeFilter, setScopeFilter] = useState<ScopeFilter>("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("All Projects");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeModalProject, setActiveModalProject] = useState<Project | null>(null);
 
-  // Open modal if linked via ?project=<id>
   useEffect(() => {
     const projectId = searchParams.get("project");
     if (projectId) {
@@ -46,7 +211,6 @@ function ProjectsListInner() {
     }
   }, [searchParams]);
 
-  // Lock scroll & support Escape key when modal is open
   useEffect(() => {
     if (!activeModalProject) return;
     const prevOverflow = document.body.style.overflow;
@@ -61,9 +225,23 @@ function ProjectsListInner() {
     };
   }, [activeModalProject]);
 
+  const personalTotal = useMemo(
+    () => projectsData.filter((p) => !p.isClientProject).length,
+    []
+  );
+  const clientTotal = useMemo(
+    () => projectsData.filter((p) => p.isClientProject).length,
+    []
+  );
+
   const filteredProjects = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return projectsData.filter((project) => {
+      const matchesScope =
+        scopeFilter === "all" ||
+        (scopeFilter === "personal" && !project.isClientProject) ||
+        (scopeFilter === "client" && project.isClientProject);
+
       const matchesCategory =
         selectedCategory === "All Projects" ||
         project.category === selectedCategory ||
@@ -75,14 +253,62 @@ function ProjectsListInner() {
         project.description.toLowerCase().includes(query) ||
         project.technologies.some((t) => t.toLowerCase().includes(query));
 
-      return matchesCategory && matchesSearch;
+      return matchesScope && matchesCategory && matchesSearch;
     });
-  }, [selectedCategory, searchQuery]);
+  }, [scopeFilter, selectedCategory, searchQuery]);
+
+  const personalProjects = filteredProjects.filter((p) => !p.isClientProject);
+  const clientProjects = filteredProjects.filter((p) => p.isClientProject);
+
+  const resetAll = () => {
+    setScopeFilter("all");
+    setSelectedCategory("All Projects");
+    setSearchQuery("");
+  };
 
   return (
     <div>
-      {/* Toolbar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-10">
+      {/* Primary Scope Switcher (Personal vs Client) */}
+      <div className="flex flex-wrap items-center gap-2 mb-5">
+        <button
+          type="button"
+          onClick={() => setScopeFilter("all")}
+          className={`px-4 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider transition-colors ${
+            scopeFilter === "all"
+              ? "bg-[#FF8500] text-white shadow-sm"
+              : "bg-white text-[#171717] border border-[#DDD5CC] hover:border-[#FF8500]"
+          }`}
+        >
+          All Projects ({projectsData.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setScopeFilter("personal")}
+          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider transition-colors ${
+            scopeFilter === "personal"
+              ? "bg-[#171717] text-white shadow-sm"
+              : "bg-white text-[#171717] border border-[#DDD5CC] hover:border-[#171717]"
+          }`}
+        >
+          <User className="w-3.5 h-3.5" />
+          <span>Personal &amp; Academic ({personalTotal})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setScopeFilter("client")}
+          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider transition-colors ${
+            scopeFilter === "client"
+              ? "bg-[#171717] text-white shadow-sm"
+              : "bg-white text-[#171717] border border-[#DDD5CC] hover:border-[#171717]"
+          }`}
+        >
+          <Briefcase className="w-3.5 h-3.5" />
+          <span>Dcastalia Client Projects ({clientTotal})</span>
+        </button>
+      </div>
+
+      {/* Secondary Category & Search Toolbar */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-10 pb-6 border-b border-[#DDD5CC]">
         <div className="flex flex-wrap items-center gap-2">
           {projectCategories.map((cat) => {
             const isSelected = selectedCategory === cat;
@@ -91,10 +317,10 @@ function ProjectsListInner() {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`relative px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-colors ${
+                className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider transition-colors ${
                   isSelected
-                    ? "bg-[#171717] text-white shadow-sm"
-                    : "bg-white text-[#555555] border border-[#DDD5CC] hover:border-[#FF8500] hover:text-[#171717]"
+                    ? "bg-[#171717] text-white"
+                    : "bg-[#EAE4DE]/70 text-[#555555] hover:bg-[#EAE4DE] hover:text-[#171717]"
                 }`}
               >
                 {cat}
@@ -128,188 +354,92 @@ function ProjectsListInner() {
         </div>
       </div>
 
-      {/* Results Count */}
-      <p className="text-xs font-semibold text-[#777777] mb-6">
-        Showing <span className="text-[#171717] font-bold">{filteredProjects.length}</span> of{" "}
-        {projectsData.length} projects
-      </p>
-
-      {/* Grid */}
+      {/* Empty State */}
       {filteredProjects.length === 0 ? (
         <div className="bg-white rounded-3xl p-12 text-center border border-[#E3DDD6]">
           <Info className="w-10 h-10 text-[#FF8500] mx-auto mb-3" />
           <h3 className="text-lg font-bold text-[#171717] mb-2">No matching projects</h3>
           <p className="text-xs text-[#666666] mb-5">
-            Try clearing your search or selecting another category.
+            Try clearing your search or switching filters.
           </p>
           <button
             type="button"
-            onClick={() => {
-              setSelectedCategory("All Projects");
-              setSearchQuery("");
-            }}
+            onClick={resetAll}
             className="px-5 py-2.5 rounded-full bg-[#171717] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#FF8500] transition-colors"
           >
             Reset Filters
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {filteredProjects.map((project) => {
-            const hasGithub = Boolean(project.githubUrl?.trim());
-            const hasLive = Boolean(project.liveUrl?.trim());
-            const isDearly = project.id === "dearly-journal";
-
-            return (
-              <motion.article
-                key={project.id}
-                layout
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
-                id={project.id}
-                className={`bg-white rounded-2xl overflow-hidden border shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1 ${
-                  isDearly
-                    ? "border-[#FF8500]/50 ring-1 ring-[#FF8500]/20"
-                    : "border-[#E3DDD6] hover:border-[#FF8500]/60"
-                }`}
-              >
-                <div>
-                  {/* Card Image Header */}
-                  <div className="relative aspect-[16/10] w-full bg-[#171717] p-5 flex flex-col justify-between overflow-hidden">
-                    <div className="absolute inset-0">
-                      <ProjectImage
-                        src={project.image}
-                        alt={project.title}
-                        fallbackLabel={project.imagePlaceholderText}
-                        imgClassName="transition-transform duration-500 ease-out group-hover:scale-105"
-                        priority={project.id === "dearly-journal"}
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#171717]/95 via-[#171717]/45 to-[#171717]/60" />
-                    </div>
-
-                    <div className="relative z-10 flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono font-bold text-[#FF8500] flex items-center gap-1 drop-shadow-sm">
-                        {isDearly && <Sparkles className="w-3 h-3" />}
-                        {isDearly ? "FEATURED · 01" : `PROJECT ${project.number}`}
-                      </span>
-                      {hasLive && (
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider bg-green-600/95 text-white px-2.5 py-0.5 rounded-full flex items-center gap-1 shrink-0 shadow-sm">
-                          <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                          LIVE
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="relative z-10">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-white/80 block mb-1 drop-shadow-sm">
-                        {project.category}
-                      </span>
-                      <h3 className="text-lg font-extrabold text-white group-hover:text-[#FF8500] transition-colors leading-snug drop-shadow-sm">
-                        {project.title}
-                      </h3>
-                    </div>
-
-                    <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#FF8500] transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left z-10" />
-                  </div>
-
-                  {/* Body */}
-                  <div className="p-6">
-                    <p className="text-sm text-[#555555] leading-relaxed mb-5 line-clamp-3">
-                      {project.description}
-                    </p>
-
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.technologies.slice(0, 4).map((tech) => (
-                        <span
-                          key={tech}
-                          className="text-[11px] font-medium px-2.5 py-0.5 rounded bg-[#F3EEEA] text-[#444444] border border-[#E8E2DC]"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                      {project.technologies.length > 4 && (
-                        <span className="text-[10px] px-1.5 py-0.5 text-[#888888] self-center">
-                          +{project.technologies.length - 4}
-                        </span>
-                      )}
-                    </div>
-                  </div>
+        <div className="space-y-16">
+          {/* Section A: Personal & Academic Projects */}
+          {personalProjects.length > 0 && (
+            <section aria-labelledby="personal-projects-heading">
+              <div className="mb-8">
+                <div className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-widest text-[#FF8500] mb-1.5">
+                  <User className="w-3.5 h-3.5" />
+                  <span>Independent &amp; University Work</span>
                 </div>
+                <h2
+                  id="personal-projects-heading"
+                  className="editorial-heading text-2xl sm:text-4xl text-[#171717] mb-2"
+                >
+                  PERSONAL &amp; ACADEMIC PROJECTS ({personalProjects.length})
+                </h2>
+                <p className="text-sm text-[#666666] max-w-2xl">
+                  Applications, APIs, and testing suites I designed and built independently or for academic coursework — including my featured live app, Dearly.
+                </p>
+              </div>
 
-                {/* Actions */}
-                <div className="px-6 pb-6 pt-4 border-t border-[#F0EBE5] flex items-center justify-between gap-2 mt-auto">
-                  <button
-                    type="button"
-                    onClick={() => setActiveModalProject(project)}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#171717] hover:text-[#FF8500] transition-colors whitespace-nowrap"
-                  >
-                    <span>View Details</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                {personalProjects.map((project) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    onOpenModal={setActiveModalProject}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
 
-                  <div className="flex items-center gap-1.5">
-                    {hasGithub && (
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-2 rounded-full bg-[#F3EEEA] text-[#171717] hover:bg-[#171717] hover:text-white transition-colors"
-                        title="GitHub Repository"
-                        aria-label={`GitHub repository for ${project.title}`}
-                      >
-                        <Github className="w-3.5 h-3.5" />
-                      </a>
-                    )}
-
-                    {project.testingRepoUrl && (
-                      <a
-                        href={project.testingRepoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-2 rounded-full bg-[#FFF2E5] text-[#FF8500] hover:bg-[#FF8500] hover:text-white transition-colors"
-                        title="Selenium SQA Testing Repository"
-                        aria-label={`Testing repository for ${project.title}`}
-                      >
-                        <Shield className="w-3.5 h-3.5" />
-                      </a>
-                    )}
-
-                    {project.figmaUrl && (
-                      <a
-                        href={project.figmaUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-2 rounded-full bg-[#F3EEEA] text-[#171717] hover:bg-[#A259FF] hover:text-white transition-colors"
-                        title="Figma Prototype"
-                        aria-label={`Figma prototype for ${project.title}`}
-                      >
-                        <FigmaIcon className="w-3.5 h-3.5" />
-                      </a>
-                    )}
-
-                    {hasLive && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#FF8500] text-white hover:bg-[#E67700] transition-colors text-[11px] font-bold whitespace-nowrap"
-                        aria-label={`Visit live website for ${project.title}`}
-                      >
-                        <Globe className="w-3 h-3" />
-                        <span>Live Site</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    )}
-                  </div>
+          {/* Section B: Professional Client Projects — Dcastalia */}
+          {clientProjects.length > 0 && (
+            <section
+              aria-labelledby="client-projects-heading"
+              className={personalProjects.length > 0 ? "pt-12 border-t border-[#DDD5CC]" : ""}
+            >
+              <div className="mb-8">
+                <div className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-widest text-[#FF8500] mb-1.5">
+                  <Briefcase className="w-3.5 h-3.5" />
+                  <span>Dcastalia Limited · Webcare Studio</span>
                 </div>
-              </motion.article>
-            );
-          })}
+                <h2
+                  id="client-projects-heading"
+                  className="editorial-heading text-2xl sm:text-4xl text-[#171717] mb-2"
+                >
+                  PROFESSIONAL CLIENT PROJECTS ({clientProjects.length})
+                </h2>
+                <p className="text-sm text-[#666666] max-w-2xl">
+                  Client platforms I contributed to as part of a team during my internship at Dcastalia Limited — focused on full-stack features, API integrations, technical SEO, and quality assurance.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                {clientProjects.map((project) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    onOpenModal={setActiveModalProject}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       )}
 
-      {/* Detail Modal */}
+      {/* Project Detail Modal */}
       <AnimatePresence>
         {activeModalProject && (
           <motion.div
@@ -353,12 +483,14 @@ function ProjectsListInner() {
                 <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 z-10">
                   <div className="flex flex-wrap items-center gap-2 mb-2">
                     <span className="text-[11px] font-mono font-bold text-[#FF8500]">
-                      PROJECT {activeModalProject.number}
+                      {activeModalProject.isClientProject
+                        ? "CLIENT PLATFORM · DCASTALIA"
+                        : `PROJECT ${activeModalProject.number}`}
                     </span>
                     <span className="text-[10px] font-bold uppercase tracking-wider bg-white/15 backdrop-blur-sm text-white px-2 py-0.5 rounded">
                       {activeModalProject.category}
                     </span>
-                    {activeModalProject.liveUrl && (
+                    {activeModalProject.liveUrl && activeModalProject.liveVerified && (
                       <span className="text-[10px] font-extrabold uppercase tracking-wider bg-green-600 text-white px-2 py-0.5 rounded-full">
                         LIVE
                       </span>
@@ -403,7 +535,9 @@ function ProjectsListInner() {
                 {activeModalProject.features.length > 0 && (
                   <div>
                     <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#777777] mb-2.5">
-                      Key Features
+                      {activeModalProject.isClientProject
+                        ? "Contributions & Features"
+                        : "Key Features"}
                     </h3>
                     <ul className="space-y-2">
                       {activeModalProject.features.map((feat) => (
@@ -416,10 +550,9 @@ function ProjectsListInner() {
                   </div>
                 )}
 
-                {/* Modal Actions */}
                 <div className="pt-6 border-t border-[#F0EBE5] flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    {activeModalProject.liveUrl?.trim() && (
+                    {activeModalProject.liveUrl?.trim() && activeModalProject.liveVerified && (
                       <a
                         href={activeModalProject.liveUrl}
                         target="_blank"

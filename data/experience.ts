@@ -15,6 +15,7 @@ export interface ClientPlatform {
   description: string;
   keyContributions: string[];
   liveUrl?: string;
+  liveVerified?: boolean;
   portalUrl?: string;
 }
 
@@ -105,7 +106,7 @@ export const responsibilityCategories: ResponsibilityCategory[] = [
 export const clientPlatforms: ClientPlatform[] = [
   {
     id: "akhter-properties",
-    name: "Akhter Properties Ltd.",
+    name: "Akter Properties Ltd.",
     category: "Corporate Real Estate Platform",
     role: "Full-Stack & SEO Engineer",
     techStack: ["Next.js", "React.js", "Laravel CMS", "Lighthouse", "Screaming Frog", "Schema Validator"],
@@ -117,7 +118,8 @@ export const clientPlatforms: ClientPlatform[] = [
       "Implemented interactive vector maps with offline tile support and responsive property inquiry forms.",
       "Conducted technical audits using Lighthouse, Screaming Frog, and Schema Validator."
     ],
-    liveUrl: "https://akhterproperties.com"
+    liveUrl: "https://www.akterproperties.com/",
+    liveVerified: true
   },
   {
     id: "rock-energy",
@@ -133,12 +135,13 @@ export const clientPlatforms: ClientPlatform[] = [
       "Resolved SSR hydration errors, accessibility issues, and UI/UX inconsistencies across storefront pages.",
       "Managed GitLab CI/CD pipelines, Vercel deployments, and application security testing using OWASP ZAP."
     ],
-    liveUrl: "https://rockenergybd.com",
+    liveUrl: "https://www.relbd.com/",
+    liveVerified: true,
     portalUrl: "https://portal.rockenergybd.com"
   },
   {
     id: "concord-ready-mix",
-    name: "Concord Ready Mix & Concrete Products",
+    name: "Concord Concrete Products",
     category: "Corporate Website & API Integrations",
     role: "Frontend & Analytics Developer",
     techStack: ["Next.js", "React.js", "REST APIs", "JSON-LD Schema", "GA4", "Google Search Console"],
@@ -150,7 +153,8 @@ export const clientPlatforms: ClientPlatform[] = [
       "Integrated Google Analytics 4 (GA4) and Google Search Console (GSC) for web analytics.",
       "Resolved responsive navigation and UI/UX issues for consistent mobile and desktop viewing."
     ],
-    liveUrl: "https://concordreadymix.com"
+    liveUrl: "https://concordconcreteproducts.com/",
+    liveVerified: true
   },
   {
     id: "ace-advisory",
@@ -165,7 +169,8 @@ export const clientPlatforms: ClientPlatform[] = [
       "Tested and refined responsive layouts across various screen resolutions and browsers.",
       "Enhanced user experience with interactive regulatory publication schedules."
     ],
-    liveUrl: "https://aceadvisory.biz"
+    liveUrl: "https://aceadvisory.biz/",
+    liveVerified: true
   },
   {
     id: "sd-inventory",
@@ -180,7 +185,8 @@ export const clientPlatforms: ClientPlatform[] = [
       "Engineered order management workflows including payment records, outstanding balance calculation, and rider assignment.",
       "Designed administrative dashboard with live KPI counters, pending orders, and low-stock alerts."
     ],
-    liveUrl: "https://sd-inventory.vercel.app/"
+    liveUrl: "https://sd-inventory.vercel.app/",
+    liveVerified: true
   },
   {
     id: "solution-360",
@@ -195,6 +201,7 @@ export const clientPlatforms: ClientPlatform[] = [
       "Validated form inputs, edge-case handling, and API responses using Postman.",
       "Audited accessibility benchmarks and layout responsiveness across viewport breakpoints."
     ],
-    liveUrl: "https://solution360-bd.com/"
+    liveUrl: "https://solution360-bd.com/",
+    liveVerified: true
   }
 ];

@@ -1,50 +1,52 @@
 "use client";
 
 import React, { useState } from "react";
-import { Send, AlertCircle, Copy, Check, ExternalLink, Mail, RotateCcw } from "lucide-react";
+import { Send, AlertCircle, Copy, Check, CheckCircle2, Mail, RotateCcw, Loader2 } from "lucide-react";
+
+type Status = "idle" | "submitting" | "success" | "error";
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     subject: "",
-    message: ""
+    message: "",
+    website: "", // Honeypot spam trap (hidden from real users)
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isReady, setIsReady] = useState(false);
+  const [status, setStatus] = useState<Status>("idle");
+  const [serverError, setServerError] = useState("");
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
-    if (!formData.name.trim()) {
-      newErrors.name = "Please enter your name.";
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const subject = formData.subject.trim();
+    const message = formData.message.trim();
+
+    if (!name || name.length < 2) {
+      newErrors.name = "Please enter your name (at least 2 characters).";
     }
-    if (!formData.email.trim()) {
+    if (!email) {
       newErrors.email = "Please enter your email address.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       newErrors.email = "Please enter a valid email address.";
     }
-    if (!formData.subject.trim()) {
+    if (!subject || subject.length < 2) {
       newErrors.subject = "Please enter a subject.";
     }
-    if (!formData.message.trim()) {
-      newErrors.message = "Please enter your message.";
+    if (!message || message.length < 10) {
+      newErrors.message = "Please enter a message (at least 10 characters).";
     }
     return newErrors;
   };
 
-  const getMailtoUrl = () => {
-    const recipient = "tabassum.aktar24@gmail.com";
-    const subject = encodeURIComponent(formData.subject.trim() || "Portfolio Inquiry");
-    const body = encodeURIComponent(
-      `Name: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\nSubject: ${formData.subject.trim()}\n\nMessage:\n${formData.message.trim()}`
-    );
-    return `mailto:${recipient}?subject=${subject}&body=${body}`;
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setServerError("");
+
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -52,23 +54,43 @@ export default function ContactForm() {
     }
 
     setErrors({});
-    const mailtoUrl = getMailtoUrl();
+    setStatus("submitting");
 
-    // Open visitor's default email client
-    window.location.href = mailtoUrl;
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
 
-    // Show ready state with instructions
-    setIsReady(true);
-  };
+      const data = await response.json().catch(() => ({}));
 
-  const handleLaunchEmailClient = () => {
-    window.location.href = getMailtoUrl();
+      if (!response.ok) {
+        if (data.fieldErrors && typeof data.fieldErrors === "object") {
+          setErrors(data.fieldErrors);
+        }
+        setServerError(
+          data.error ||
+            "Unable to send your message right now. Please email tabassum.aktar24@gmail.com directly."
+        );
+        setStatus("error");
+        return;
+      }
+
+      setStatus("success");
+    } catch {
+      setServerError(
+        "Network error while sending your message. Please try again or email tabassum.aktar24@gmail.com directly."
+      );
+      setStatus("error");
+    }
   };
 
   const handleReset = () => {
-    setIsReady(false);
-    setFormData({ name: "", email: "", subject: "", message: "" });
+    setStatus("idle");
+    setServerError("");
     setErrors({});
+    setFormData({ name: "", email: "", subject: "", message: "", website: "" });
   };
 
   const copyEmail = () => {
@@ -77,77 +99,79 @@ export default function ContactForm() {
     setTimeout(() => setCopiedEmail(false), 2000);
   };
 
+  const mailtoFallback = `mailto:tabassum.aktar24@gmail.com?subject=${encodeURIComponent(
+    formData.subject.trim() || "Portfolio Inquiry"
+  )}&body=${encodeURIComponent(
+    `Name: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\n\n${formData.message.trim()}`
+  )}`;
+
   return (
-    <div className="bg-white rounded-3xl p-8 sm:p-10 border border-[#E3DDD6] shadow-sm">
+    <div className="bg-white rounded-3xl p-7 sm:p-10 border border-[#E3DDD6] shadow-sm">
       <div className="mb-6">
         <h3 className="text-xl font-extrabold uppercase text-[#171717] tracking-tight mb-2">
           Send a Direct Message
         </h3>
         <p className="text-xs text-[#777777] leading-relaxed">
-          Fill out the form below to prepare an email draft directly to my inbox.
+          Have a role, project, or question? Send me a message and it will be delivered directly to my inbox.
         </p>
       </div>
 
-      {isReady ? (
-        <div className="p-8 sm:p-10 rounded-2xl bg-[#FFF9F5] border border-[#FF8500]/40 text-center animate-in fade-in duration-300">
-          <div className="w-14 h-14 rounded-full bg-[#FFF2E5] text-[#FF8500] flex items-center justify-center mx-auto mb-4 border border-[#FF8500]/20">
-            <Mail className="w-7 h-7" />
+      {status === "success" ? (
+        <div className="p-8 sm:p-10 rounded-2xl bg-[#F4FBF6] border border-green-200 text-center">
+          <div className="w-14 h-14 rounded-full bg-green-100 text-green-700 flex items-center justify-center mx-auto mb-4">
+            <CheckCircle2 className="w-7 h-7" />
           </div>
-
-          <h4 className="text-lg sm:text-xl font-extrabold text-[#171717] mb-2 tracking-tight">
-            Your message is ready! Please send it using your email application.
+          <h4 className="text-lg sm:text-xl font-extrabold text-[#171717] mb-2">
+            Message Sent Successfully
           </h4>
-
-          <p className="text-xs text-[#555555] leading-relaxed mb-6 max-w-lg mx-auto">
-            Your default email client has been opened with your message pre-filled. If it didn&apos;t launch automatically, click the button below to open your email client now.
+          <p className="text-xs sm:text-sm text-[#555555] leading-relaxed mb-6 max-w-md mx-auto">
+            Thank you for reaching out, {formData.name}. Your message has been sent to{" "}
+            <span className="font-semibold text-[#171717]">tabassum.aktar24@gmail.com</span>. I&apos;ll get back to you soon.
           </p>
-
-          <div className="p-4 rounded-xl bg-white border border-[#E8E2DC] text-left max-w-lg mx-auto mb-6 text-xs space-y-2">
-            <div className="flex flex-wrap justify-between gap-2 border-b border-[#F0EBE5] pb-1.5">
-              <span className="text-[#888888] font-medium shrink-0">To:</span>
-              <span className="font-mono font-bold text-[#171717] break-all">tabassum.aktar24@gmail.com</span>
-            </div>
-            <div className="flex flex-wrap justify-between gap-2 border-b border-[#F0EBE5] pb-1.5">
-              <span className="text-[#888888] font-medium shrink-0">Subject:</span>
-              <span className="font-semibold text-[#171717] break-words">
-                {formData.subject}
-              </span>
-            </div>
-            <div className="flex flex-wrap justify-between gap-2">
-              <span className="text-[#888888] font-medium shrink-0">From:</span>
-              <span className="font-medium text-[#171717] break-all">
-                {formData.name} &lt;{formData.email}&gt;
-              </span>
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={handleLaunchEmailClient}
-              className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-[#FF8500] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#E67700] transition-colors shadow-md flex items-center justify-center gap-2"
-            >
-              <span>Open Email Application</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={handleReset}
-              className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-[#171717] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#333333] transition-colors flex items-center justify-center gap-2"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Send Another Message</span>
-            </button>
-          </div>
-
-          <p className="text-[11px] text-[#888888] mt-6 italic">
-            Important: A mailto link only opens an email draft in your email application; please remember to click &ldquo;Send&rdquo; in your mail app to complete delivery.
-          </p>
+          <button
+            type="button"
+            onClick={handleReset}
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#171717] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#FF8500] transition-colors"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Send Another Message</span>
+          </button>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          {/* Name & Email Row */}
+          {/* Hidden honeypot field for spam bots */}
+          <div className="hidden" aria-hidden="true">
+            <label htmlFor="website">Website</label>
+            <input
+              id="website"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={formData.website}
+              onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+            />
+          </div>
+
+          {status === "error" && serverError && (
+            <div
+              role="alert"
+              className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 space-y-2"
+            >
+              <div className="flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                <p className="leading-relaxed">{serverError}</p>
+              </div>
+              <a
+                href={mailtoFallback}
+                className="inline-flex items-center gap-1.5 font-bold text-[#171717] underline hover:text-[#FF8500] ml-6"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>Open in your email app instead</span>
+              </a>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label
@@ -167,13 +191,14 @@ export default function ContactForm() {
                   setFormData({ ...formData, name: e.target.value });
                   if (errors.name) setErrors({ ...errors, name: "" });
                 }}
+                aria-invalid={Boolean(errors.name)}
                 className={`w-full px-4 py-3 rounded-xl bg-[#FAF8F6] border text-xs text-[#171717] placeholder-[#999999] focus:outline-none focus:ring-1 focus:ring-[#FF8500] transition-colors ${
                   errors.name ? "border-red-500 bg-red-50/20" : "border-[#E5DFD9]"
                 }`}
               />
               {errors.name && (
-                <p className="text-[11px] text-red-500 mt-1 flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3" />
+                <p className="text-[11px] text-red-600 mt-1 flex items-center gap-1">
+                  <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{errors.name}</span>
                 </p>
               )}
@@ -197,20 +222,20 @@ export default function ContactForm() {
                   setFormData({ ...formData, email: e.target.value });
                   if (errors.email) setErrors({ ...errors, email: "" });
                 }}
+                aria-invalid={Boolean(errors.email)}
                 className={`w-full px-4 py-3 rounded-xl bg-[#FAF8F6] border text-xs text-[#171717] placeholder-[#999999] focus:outline-none focus:ring-1 focus:ring-[#FF8500] transition-colors ${
                   errors.email ? "border-red-500 bg-red-50/20" : "border-[#E5DFD9]"
                 }`}
               />
               {errors.email && (
-                <p className="text-[11px] text-red-500 mt-1 flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3" />
+                <p className="text-[11px] text-red-600 mt-1 flex items-center gap-1">
+                  <AlertCircle className="w-3 h-3 shrink-0" />
                   <span>{errors.email}</span>
                 </p>
               )}
             </div>
           </div>
 
-          {/* Subject */}
           <div>
             <label
               htmlFor="subject"
@@ -229,19 +254,19 @@ export default function ContactForm() {
                 setFormData({ ...formData, subject: e.target.value });
                 if (errors.subject) setErrors({ ...errors, subject: "" });
               }}
+              aria-invalid={Boolean(errors.subject)}
               className={`w-full px-4 py-3 rounded-xl bg-[#FAF8F6] border text-xs text-[#171717] placeholder-[#999999] focus:outline-none focus:ring-1 focus:ring-[#FF8500] transition-colors ${
                 errors.subject ? "border-red-500 bg-red-50/20" : "border-[#E5DFD9]"
               }`}
             />
             {errors.subject && (
-              <p className="text-[11px] text-red-500 mt-1 flex items-center gap-1">
-                <AlertCircle className="w-3 h-3" />
+              <p className="text-[11px] text-red-600 mt-1 flex items-center gap-1">
+                <AlertCircle className="w-3 h-3 shrink-0" />
                 <span>{errors.subject}</span>
               </p>
             )}
           </div>
 
-          {/* Message */}
           <div>
             <label
               htmlFor="message"
@@ -260,26 +285,36 @@ export default function ContactForm() {
                 setFormData({ ...formData, message: e.target.value });
                 if (errors.message) setErrors({ ...errors, message: "" });
               }}
+              aria-invalid={Boolean(errors.message)}
               className={`w-full px-4 py-3 rounded-xl bg-[#FAF8F6] border text-xs text-[#171717] placeholder-[#999999] focus:outline-none focus:ring-1 focus:ring-[#FF8500] transition-colors resize-none ${
                 errors.message ? "border-red-500 bg-red-50/20" : "border-[#E5DFD9]"
               }`}
             />
             {errors.message && (
-              <p className="text-[11px] text-red-500 mt-1 flex items-center gap-1">
-                <AlertCircle className="w-3 h-3" />
+              <p className="text-[11px] text-red-600 mt-1 flex items-center gap-1">
+                <AlertCircle className="w-3 h-3 shrink-0" />
                 <span>{errors.message}</span>
               </p>
             )}
           </div>
 
-          {/* Submit Button & Copy Email */}
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
             <button
               type="submit"
-              className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#171717] text-white text-xs font-extrabold uppercase tracking-wider hover:bg-[#FF8500] transition-colors shadow-md flex items-center justify-center gap-2 active:scale-95"
+              disabled={status === "submitting"}
+              className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#171717] text-white text-xs font-extrabold uppercase tracking-wider hover:bg-[#FF8500] transition-colors shadow-md flex items-center justify-center gap-2 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              <span>Send Message</span>
-              <Send className="w-3.5 h-3.5" />
+              {status === "submitting" ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>Sending...</span>
+                </>
+              ) : (
+                <>
+                  <span>Send Message</span>
+                  <Send className="w-3.5 h-3.5" />
+                </>
+              )}
             </button>
 
             <button

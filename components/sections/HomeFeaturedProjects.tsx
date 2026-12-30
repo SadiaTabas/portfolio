@@ -43,7 +43,7 @@ export default function HomeFeaturedProjects() {
         <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
           {featured.map((project, idx) => {
             const hasGithub = Boolean(project.githubUrl?.trim());
-            const hasLive = Boolean(project.liveUrl?.trim());
+            const hasLive = Boolean(project.liveUrl?.trim() && project.liveVerified);
             const isDearly = project.id === "dearly-journal";
 
             return (

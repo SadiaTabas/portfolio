@@ -4,8 +4,9 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Download, Menu, X, ArrowUpRight } from "lucide-react";
+import { Download, Menu, X, ArrowUpRight, Github, Linkedin } from "lucide-react";
 import { profileData } from "@/data/profile";
+import { socialsData } from "@/data/socials";
 import { EDITORIAL_EASE } from "@/components/ui/MotionPrimitives";
 
 const navLinks = [
@@ -66,7 +67,7 @@ export default function Navbar() {
 
           {/* Center: Desktop Navigation */}
           <nav
-            className="hidden lg:flex items-center space-x-1 xl:space-x-1.5"
+            className="hidden lg:flex items-center space-x-0.5 xl:space-x-1"
             aria-label="Main navigation"
           >
             {navLinks.map((link) => {
@@ -78,7 +79,7 @@ export default function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`relative px-3 py-2 text-xs xl:text-sm font-semibold tracking-wider uppercase transition-colors duration-200 rounded-md whitespace-nowrap ${
+                  className={`relative px-2.5 xl:px-3 py-2 text-xs font-semibold tracking-wider uppercase transition-colors duration-200 rounded-md whitespace-nowrap ${
                     isActive
                       ? "text-[#FF8500]"
                       : "text-[#171717] hover:text-[#FF8500] hover:bg-[#EAE4DE]/50"
@@ -89,7 +90,7 @@ export default function Navbar() {
                     <motion.span
                       layoutId="activeNavIndicator"
                       transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
-                      className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#FF8500] rounded-full"
+                      className="absolute bottom-0 left-2.5 right-2.5 h-[2px] bg-[#FF8500] rounded-full"
                     />
                   )}
                 </Link>
@@ -97,8 +98,31 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Right: Download CV & Mobile Toggle */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* Right: Compact Social Icons, Download CV & Mobile Toggle */}
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="hidden xl:flex items-center gap-1.5 mr-1">
+              <a
+                href={socialsData.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub profile"
+                title="GitHub"
+                className="p-2 rounded-full text-[#171717] hover:text-white hover:bg-[#171717] transition-colors"
+              >
+                <Github className="w-4 h-4" />
+              </a>
+              <a
+                href={socialsData.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn profile"
+                title="LinkedIn"
+                className="p-2 rounded-full text-[#171717] hover:text-white hover:bg-[#0A66C2] transition-colors"
+              >
+                <Linkedin className="w-4 h-4" />
+              </a>
+            </div>
+
             <a
               href={primaryCv.path}
               download={primaryCv.fileName}
@@ -164,7 +188,30 @@ export default function Navbar() {
                 })}
               </nav>
 
-              <div className="mt-4 pt-4 border-t border-[#E3DDD6]">
+              <div className="mt-4 pt-4 border-t border-[#E3DDD6] space-y-3">
+                <div className="grid grid-cols-2 gap-2">
+                  <a
+                    href={socialsData.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Visit GitHub profile"
+                    className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-[#E3DDD6] text-xs font-bold text-[#171717] hover:border-[#171717]"
+                  >
+                    <Github className="w-4 h-4" />
+                    <span>GitHub</span>
+                  </a>
+                  <a
+                    href={socialsData.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Visit LinkedIn profile"
+                    className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-[#E3DDD6] text-xs font-bold text-[#171717] hover:border-[#0A66C2]"
+                  >
+                    <Linkedin className="w-4 h-4 text-[#0A66C2]" />
+                    <span>LinkedIn</span>
+                  </a>
+                </div>
+
                 <a
                   href={primaryCv.path}
                   download={primaryCv.fileName}

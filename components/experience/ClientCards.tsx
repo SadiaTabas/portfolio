@@ -7,32 +7,39 @@ import { ChevronDown, ExternalLink, Globe, ArrowUpRight } from "lucide-react";
 import { EDITORIAL_EASE } from "@/components/ui/MotionPrimitives";
 
 export default function ClientCards() {
-  const [expandedId, setExpandedId] = useState<string | null>("akhter-properties");
+  // Independent per-card state so expanding one card never affects another.
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
 
-  const toggleExpand = (id: string) => {
-    setExpandedId((prev) => (prev === id ? null : id));
+  const toggleCard = (id: string) => {
+    setExpandedIds((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
   };
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
       {clientPlatforms.map((client) => {
-        const isExpanded = expandedId === client.id;
+        const isExpanded = Boolean(expandedIds[client.id]);
+        const hasVerifiedLive = Boolean(client.liveUrl && client.liveVerified);
+        const panelId = `client-details-${client.id}`;
 
         return (
-          <div
+          <article
             key={client.id}
             className={`rounded-2xl border transition-all duration-300 flex flex-col overflow-hidden ${
               isExpanded
                 ? "bg-white border-[#FF8500] shadow-xl ring-2 ring-[#FF8500]/20"
-                : "bg-white/95 hover:bg-white border-[#E3DDD6] hover:border-[#D0C7BE]"
+                : "bg-white/95 border-[#E3DDD6] hover:border-[#D0C7BE]"
             }`}
           >
+            {/* Non-interactive card content area — clicking here does NOT toggle details */}
             <div className="p-6">
               <div className="flex items-start justify-between gap-2 mb-3">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#FF8500] bg-[#FFF2E5] px-2.5 py-1 rounded-md">
                   {client.category}
                 </span>
-                {client.liveUrl && (
+                {hasVerifiedLive && (
                   <a
                     href={client.liveUrl}
                     target="_blank"
@@ -77,6 +84,7 @@ export default function ClientCards() {
               <AnimatePresence initial={false}>
                 {isExpanded && (
                   <motion.div
+                    id={panelId}
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
@@ -96,9 +104,9 @@ export default function ClientCards() {
                         ))}
                       </ul>
 
-                      {(client.liveUrl || client.portalUrl) && (
+                      {(hasVerifiedLive || client.portalUrl) && (
                         <div className="mt-4 flex flex-wrap items-center gap-3">
-                          {client.liveUrl && (
+                          {hasVerifiedLive && (
                             <a
                               href={client.liveUrl}
                               target="_blank"
@@ -128,14 +136,16 @@ export default function ClientCards() {
               </AnimatePresence>
             </div>
 
+            {/* Dedicated accessible toggle button */}
             <div className="px-6 py-3 border-t border-[#F0EBE5] bg-[#FAF8F6]">
               <button
                 type="button"
-                onClick={() => toggleExpand(client.id)}
-                className="w-full flex items-center justify-between text-xs font-bold text-[#171717] hover:text-[#FF8500] transition-colors"
+                onClick={() => toggleCard(client.id)}
+                className="w-full flex items-center justify-between text-xs font-bold text-[#171717] hover:text-[#FF8500] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8500] rounded py-0.5"
                 aria-expanded={isExpanded}
+                aria-controls={panelId}
               >
-                <span>{isExpanded ? "Hide Details" : "View Contributions"}</span>
+                <span>{isExpanded ? "Collapse Details" : "View Contributions"}</span>
                 <ChevronDown
                   className={`w-4 h-4 transition-transform duration-200 ${
                     isExpanded ? "rotate-180 text-[#FF8500]" : "text-[#777777]"
@@ -143,7 +153,7 @@ export default function ClientCards() {
                 />
               </button>
             </div>
-          </div>
+          </article>
         );
       })}
     </div>
