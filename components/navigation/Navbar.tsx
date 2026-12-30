@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 import { Download, Menu, X, ArrowUpRight } from "lucide-react";
 import { profileData } from "@/data/profile";
+import { EDITORIAL_EASE } from "@/components/ui/MotionPrimitives";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -22,18 +24,11 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
-    };
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => setIsScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close mobile menu on page change
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
@@ -44,33 +39,36 @@ export default function Navbar() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? "bg-[#F3EEEA]/90 backdrop-blur-md shadow-sm border-b border-[#E3DDD6]/80 py-3"
-          : "bg-[#F3EEEA]/80 backdrop-blur-xs py-5"
+          ? "bg-[#F3EEEA]/95 backdrop-blur-md shadow-sm border-b border-[#E3DDD6]/80 py-3"
+          : "bg-[#F3EEEA]/85 backdrop-blur-sm py-4 sm:py-5"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           {/* Left: Brand Identity */}
           <Link
             href="/"
-            className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8500] rounded-lg p-1"
+            className="flex items-center gap-2.5 sm:gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8500] rounded-lg p-1 shrink-0"
             aria-label="Tabassum Aktar Sadia - Home"
           >
-            <div className="w-10 h-10 rounded-full bg-[#FF8500] text-white flex items-center justify-center font-black text-sm tracking-tighter shadow-sm transition-transform duration-300 group-hover:scale-105">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#FF8500] text-white flex items-center justify-center font-black text-xs sm:text-sm tracking-tighter shadow-sm transition-transform duration-300 group-hover:scale-105 shrink-0">
               TS
             </div>
-            <div className="flex flex-col">
-              <span className="font-extrabold text-sm sm:text-base tracking-tight text-[#171717] group-hover:text-[#FF8500] transition-colors">
+            <div className="flex flex-col min-w-0">
+              <span className="font-extrabold text-xs sm:text-sm xl:text-base tracking-tight text-[#171717] group-hover:text-[#FF8500] transition-colors whitespace-nowrap">
                 TABASSUM AKTAR SADIA
               </span>
-              <span className="text-[10px] tracking-widest uppercase font-semibold text-[#777777]">
+              <span className="text-[10px] tracking-widest uppercase font-semibold text-[#777777] whitespace-nowrap">
                 Full-Stack Developer
               </span>
             </div>
           </Link>
 
           {/* Center: Desktop Navigation */}
-          <nav className="hidden lg:flex items-center space-x-1 xl:space-x-2">
+          <nav
+            className="hidden lg:flex items-center space-x-1 xl:space-x-1.5"
+            aria-label="Main navigation"
+          >
             {navLinks.map((link) => {
               const isActive =
                 link.href === "/"
@@ -80,7 +78,7 @@ export default function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`relative px-3.5 py-2 text-xs xl:text-sm font-semibold tracking-wider uppercase transition-colors duration-200 rounded-md ${
+                  className={`relative px-3 py-2 text-xs xl:text-sm font-semibold tracking-wider uppercase transition-colors duration-200 rounded-md whitespace-nowrap ${
                     isActive
                       ? "text-[#FF8500]"
                       : "text-[#171717] hover:text-[#FF8500] hover:bg-[#EAE4DE]/50"
@@ -88,37 +86,40 @@ export default function Navbar() {
                 >
                   {link.label}
                   {isActive && (
-                    <span className="absolute bottom-0 left-3.5 right-3.5 h-[2px] bg-[#FF8500] rounded-full" />
+                    <motion.span
+                      layoutId="activeNavIndicator"
+                      transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
+                      className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#FF8500] rounded-full"
+                    />
                   )}
                 </Link>
               );
             })}
           </nav>
 
-          {/* Right: Direct Download CV Action & Mobile Toggle */}
-          <div className="flex items-center gap-3">
-            {/* Direct Download CV Button */}
+          {/* Right: Download CV & Mobile Toggle */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <a
               href={primaryCv.path}
               download={primaryCv.fileName}
-              className="hidden sm:inline-flex items-center gap-2 bg-[#171717] text-white px-4 py-2.5 rounded-full text-xs font-bold tracking-wider uppercase hover:bg-[#FF8500] transition-all duration-300 shadow-sm active:scale-95"
+              className="hidden sm:inline-flex items-center gap-2 bg-[#171717] text-white px-4 py-2.5 rounded-full text-xs font-bold tracking-wider uppercase hover:bg-[#FF8500] transition-colors duration-200 shadow-sm active:scale-95 whitespace-nowrap"
               title="Download CV (PDF)"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download CV</span>
             </a>
 
-            {/* Mobile Hamburger Toggle */}
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
               className="lg:hidden p-2 rounded-lg bg-[#E8E2DC] text-[#171717] hover:text-[#FF8500] transition-colors"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? (
-                <X className="w-6 h-6" />
+                <X className="w-5 h-5" />
               ) : (
-                <Menu className="w-6 h-6" />
+                <Menu className="w-5 h-5" />
               )}
             </button>
           </div>
@@ -126,48 +127,60 @@ export default function Navbar() {
       </div>
 
       {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#F3EEEA] border-b border-[#E3DDD6] shadow-xl px-4 pt-3 pb-6 animate-in slide-in-from-top duration-300">
-          <nav className="flex flex-col space-y-1">
-            {navLinks.map((link) => {
-              const isActive =
-                link.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(link.href);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`flex items-center justify-between px-4 py-3 rounded-lg text-sm font-bold tracking-wider uppercase transition-colors ${
-                    isActive
-                      ? "bg-[#FF8500] text-white"
-                      : "text-[#171717] hover:bg-[#EAE4DE]"
-                  }`}
-                >
-                  <span>{link.label}</span>
-                  <ArrowUpRight
-                    className={`w-4 h-4 ${isActive ? "text-white" : "text-[#777777]"}`}
-                  />
-                </Link>
-              );
-            })}
-          </nav>
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
+            className="lg:hidden overflow-hidden bg-[#F3EEEA] border-b border-[#E3DDD6] shadow-xl"
+          >
+            <div className="px-4 pt-3 pb-6">
+              <nav className="flex flex-col space-y-1" aria-label="Mobile navigation">
+                {navLinks.map((link) => {
+                  const isActive =
+                    link.href === "/"
+                      ? pathname === "/"
+                      : pathname.startsWith(link.href);
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className={`flex items-center justify-between px-4 py-3 rounded-lg text-sm font-bold tracking-wider uppercase transition-colors ${
+                        isActive
+                          ? "bg-[#FF8500] text-white"
+                          : "text-[#171717] hover:bg-[#EAE4DE]"
+                      }`}
+                    >
+                      <span>{link.label}</span>
+                      <ArrowUpRight
+                        className={`w-4 h-4 ${
+                          isActive ? "text-white" : "text-[#777777]"
+                        }`}
+                      />
+                    </Link>
+                  );
+                })}
+              </nav>
 
-          <div className="mt-5 pt-4 border-t border-[#E3DDD6]">
-            <a
-              href={primaryCv.path}
-              download={primaryCv.fileName}
-              className="flex items-center justify-between px-4 py-3 rounded-xl bg-white border border-[#E3DDD6] text-xs font-bold text-[#171717] hover:border-[#FF8500] shadow-xs"
-            >
-              <span className="flex items-center gap-2">
-                <Download className="w-4 h-4 text-[#FF8500]" />
-                <span>Get My CV</span>
-              </span>
-              <span className="text-[10px] text-[#FF8500] font-semibold">PDF</span>
-            </a>
-          </div>
-        </div>
-      )}
+              <div className="mt-4 pt-4 border-t border-[#E3DDD6]">
+                <a
+                  href={primaryCv.path}
+                  download={primaryCv.fileName}
+                  className="flex items-center justify-between px-4 py-3 rounded-xl bg-white border border-[#E3DDD6] text-xs font-bold text-[#171717] hover:border-[#FF8500] shadow-sm"
+                >
+                  <span className="flex items-center gap-2">
+                    <Download className="w-4 h-4 text-[#FF8500]" />
+                    <span>Download CV</span>
+                  </span>
+                  <span className="text-[10px] text-[#FF8500] font-semibold">PDF</span>
+                </a>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

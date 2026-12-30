@@ -11,15 +11,16 @@ export default function Footer() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const primaryCv = profileData.cvDownloads[0];
+
   return (
-    <footer className="bg-[#171717] text-white pt-16 pb-12 border-t border-[#292929]">
+    <footer className="bg-[#171717] text-white pt-16 pb-10 border-t border-[#292929]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Main Footer Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 pb-12 border-b border-[#292929]">
-          {/* Col 1: Identity & Brand */}
-          <div className="space-y-4 lg:col-span-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-[#292929]">
+          {/* Col 1: Identity */}
+          <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#FF8500] text-white flex items-center justify-center font-black text-sm tracking-tighter">
+              <div className="w-10 h-10 rounded-full bg-[#FF8500] text-white flex items-center justify-center font-black text-sm tracking-tighter shrink-0">
                 TS
               </div>
               <div>
@@ -27,97 +28,64 @@ export default function Footer() {
                   TABASSUM AKTAR SADIA
                 </h3>
                 <p className="text-[11px] uppercase tracking-wider text-[#FF8500] font-semibold">
-                  Full-Stack Web Developer
+                  Full-Stack Developer
                 </p>
               </div>
             </div>
-            <p className="text-sm text-[#999999] leading-relaxed">
-              Computer Science & Engineering graduate from AIUB with hands-on industry experience building scalable web applications, robust backend services, and automated software testing.
+            <p className="text-sm text-[#A0A0A0] leading-relaxed">
+              CSE graduate from AIUB building responsive web applications, reliable APIs, and quality-tested software.
             </p>
-            <div className="flex items-center gap-2 text-xs text-[#777777]">
-              <MapPin className="w-3.5 h-3.5 text-[#FF8500]" />
+            <div className="flex items-center gap-2 text-xs text-[#888888]">
+              <MapPin className="w-3.5 h-3.5 text-[#FF8500] shrink-0" />
               <span>Dhaka, Bangladesh</span>
             </div>
           </div>
 
-          {/* Col 2: Navigation Links */}
+          {/* Col 2: Navigation */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold tracking-widest uppercase text-[#FF8500]">
               Navigation
             </h4>
             <ul className="space-y-2 text-sm text-[#BBBBBB]">
-              <li>
-                <Link href="/" className="hover:text-[#FF8500] transition-colors">
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="hover:text-[#FF8500] transition-colors">
-                  About Me
-                </Link>
-              </li>
-              <li>
-                <Link href="/experience" className="hover:text-[#FF8500] transition-colors">
-                  Professional Experience
-                </Link>
-              </li>
-              <li>
-                <Link href="/projects" className="hover:text-[#FF8500] transition-colors">
-                  Featured Projects
-                </Link>
-              </li>
-              <li>
-                <Link href="/skills" className="hover:text-[#FF8500] transition-colors">
-                  Technical Toolkit
-                </Link>
-              </li>
-              <li>
-                <Link href="/education" className="hover:text-[#FF8500] transition-colors">
-                  Education & Achievements
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-[#FF8500] transition-colors">
-                  Contact
-                </Link>
-              </li>
+              <li><Link href="/" className="hover:text-[#FF8500] transition-colors">Home</Link></li>
+              <li><Link href="/about" className="hover:text-[#FF8500] transition-colors">About</Link></li>
+              <li><Link href="/experience" className="hover:text-[#FF8500] transition-colors">Experience</Link></li>
+              <li><Link href="/projects" className="hover:text-[#FF8500] transition-colors">Projects</Link></li>
+              <li><Link href="/skills" className="hover:text-[#FF8500] transition-colors">Skills</Link></li>
+              <li><Link href="/education" className="hover:text-[#FF8500] transition-colors">Education</Link></li>
+              <li><Link href="/contact" className="hover:text-[#FF8500] transition-colors">Contact</Link></li>
             </ul>
           </div>
 
-          {/* Col 3: CV Downloads */}
+          {/* Col 3: Resume */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold tracking-widest uppercase text-[#FF8500]">
-              Get My CV
+              Resume
             </h4>
-            <div className="flex flex-col space-y-2 text-xs">
-              {profileData.cvDownloads.map((cv) => (
-                <a
-                  key={cv.title}
-                  href={cv.path}
-                  download={cv.fileName}
-                  className="flex items-center justify-between p-2.5 rounded-lg bg-[#222222] hover:bg-[#2A2A2A] border border-[#333333] hover:border-[#FF8500] text-[#DDDDDD] transition-all group"
-                >
-                  <span className="font-semibold group-hover:text-[#FF8500]">
-                    Download CV
-                  </span>
-                  <Download className="w-3.5 h-3.5 text-[#777777] group-hover:text-[#FF8500]" />
-                </a>
-              ))}
-            </div>
+            <a
+              href={primaryCv.path}
+              download={primaryCv.fileName}
+              className="flex items-center justify-between p-3 rounded-xl bg-[#222222] hover:bg-[#2A2A2A] border border-[#333333] hover:border-[#FF8500] text-[#DDDDDD] transition-all group text-xs"
+            >
+              <span className="font-semibold group-hover:text-[#FF8500]">
+                Download CV (PDF)
+              </span>
+              <Download className="w-4 h-4 text-[#888888] group-hover:text-[#FF8500]" />
+            </a>
           </div>
 
-          {/* Col 4: Connect & Socials */}
+          {/* Col 4: Connect */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold tracking-widest uppercase text-[#FF8500]">
-              Connect Directly
+              Connect
             </h4>
             <ul className="space-y-2.5 text-xs text-[#BBBBBB]">
               <li>
                 <a
                   href={`mailto:${socialsData.email}`}
-                  className="flex items-center gap-2 hover:text-[#FF8500] transition-colors group"
+                  className="flex items-center gap-2 hover:text-[#FF8500] transition-colors"
                 >
-                  <Mail className="w-4 h-4 text-[#FF8500]" />
+                  <Mail className="w-4 h-4 text-[#FF8500] shrink-0" />
                   <span className="break-all">{socialsData.email}</span>
                 </a>
               </li>
@@ -126,7 +94,7 @@ export default function Footer() {
                   href={`tel:${socialsData.phone.replace(/\s+/g, "")}`}
                   className="flex items-center gap-2 hover:text-[#FF8500] transition-colors"
                 >
-                  <Phone className="w-4 h-4 text-[#FF8500]" />
+                  <Phone className="w-4 h-4 text-[#FF8500] shrink-0" />
                   <span>{socialsData.phone}</span>
                 </a>
               </li>
@@ -137,7 +105,7 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 hover:text-[#FF8500] transition-colors"
                 >
-                  <Github className="w-4 h-4 text-[#FF8500]" />
+                  <Github className="w-4 h-4 text-[#FF8500] shrink-0" />
                   <span>github.com/SadiaTabas</span>
                 </a>
               </li>
@@ -148,30 +116,25 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 hover:text-[#FF8500] transition-colors"
                 >
-                  <Linkedin className="w-4 h-4 text-[#FF8500]" />
-                  <span>linkedin.com/in/tabassum-aktar-sadia20044</span>
+                  <Linkedin className="w-4 h-4 text-[#FF8500] shrink-0" />
+                  <span>LinkedIn Profile</span>
                 </a>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Bottom Bar: Copyright & Back to Top */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#777777]">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#888888]">
           <p>© 2026 Tabassum Aktar Sadia. All rights reserved.</p>
-          <div className="flex items-center gap-6">
-            <span className="text-[11px] text-[#555555]">
-              Driven by curiosity, powered by code, and focused on building meaningful digital experiences.
-            </span>
-            <button
-              onClick={scrollToTop}
-              className="flex items-center gap-1.5 text-white hover:text-[#FF8500] transition-colors px-3 py-1.5 rounded-full bg-[#242424] hover:bg-[#2A2A2A] border border-[#333333]"
-              aria-label="Scroll back to top"
-            >
-              <span>Back to top</span>
-              <ArrowUp className="w-3.5 h-3.5" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="flex items-center gap-1.5 text-white hover:text-[#FF8500] transition-colors px-4 py-2 rounded-full bg-[#242424] hover:bg-[#2A2A2A] border border-[#333333]"
+            aria-label="Scroll back to top"
+          >
+            <span>Back to top</span>
+            <ArrowUp className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
     </footer>

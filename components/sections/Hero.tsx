@@ -3,156 +3,201 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Download, Sparkles, Code, CheckCircle, ChevronDown, Layers, Server, ShieldCheck } from "lucide-react";
+import { ArrowRight, Download, ChevronDown, CheckCircle2 } from "lucide-react";
+import { motion } from "framer-motion";
 import { profileData } from "@/data/profile";
+import {
+  HeroEntrance,
+  AnimatedCounter,
+  EDITORIAL_EASE,
+} from "@/components/ui/MotionPrimitives";
 
 export default function Hero() {
+  const primaryCv = profileData.cvDownloads[0];
+
   return (
-    <section className="relative overflow-hidden bg-[#F3EEEA] pt-6 pb-20 lg:pt-12 lg:pb-28">
-      {/* Decorative background grid and geometric accents */}
-      <div className="absolute inset-0 pattern-grid pointer-events-none opacity-60" />
-      <div className="absolute top-12 right-12 w-72 h-72 rounded-full bg-[#FF8500]/5 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-8 left-8 w-60 h-60 rounded-full bg-[#171717]/5 blur-2xl pointer-events-none" />
+    <section className="relative overflow-hidden bg-[#F3EEEA] pt-6 pb-16 sm:pb-20 lg:pt-12 lg:pb-24">
+      <div className="absolute inset-0 pattern-grid pointer-events-none opacity-55" />
+      <motion.div
+        aria-hidden="true"
+        animate={{ y: [0, -14, 0], scale: [1, 1.04, 1] }}
+        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute top-12 right-12 w-72 h-72 rounded-full bg-[#FF8500]/10 blur-3xl pointer-events-none"
+      />
+      <motion.div
+        aria-hidden="true"
+        animate={{ y: [0, 12, 0] }}
+        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute bottom-8 left-8 w-60 h-60 rounded-full bg-[#171717]/5 blur-2xl pointer-events-none"
+      />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-
-          {/* Left Column: Typography & Content (7 Cols) */}
+          {/* Left Column */}
           <div className="lg:col-span-7 flex flex-col justify-center z-10">
-            {/* Professional Label */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E8E2DC] text-[#171717] w-fit mb-6 border border-[#DDD5CC]">
-              <span className="w-2 h-2 rounded-full bg-[#FF8500] animate-pulse" />
-              <span className="text-[11px] font-extrabold uppercase tracking-widest">
-                {profileData.heroTagline}
-              </span>
-            </div>
+            <HeroEntrance delay={0.05}>
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E8E2DC] text-[#171717] w-fit mb-5 border border-[#DDD5CC]">
+                <span className="w-2 h-2 rounded-full bg-[#FF8500]" />
+                <span className="text-[11px] font-extrabold uppercase tracking-widest">
+                  Full-Stack Developer · Bangladesh
+                </span>
+              </div>
+            </HeroEntrance>
 
-            {/* Oversized Editorial Heading */}
-            <h1 className="editorial-heading text-4xl sm:text-6xl xl:text-7xl text-[#171717] tracking-tight mb-6">
-              <span className="block leading-[0.92]">TURNING IDEAS</span>
-              <span className="block leading-[0.92]">INTO</span>
-              <span className="block leading-[0.92]">
-                <span className="text-[#FF8500] relative inline-block">
-                  POWERFUL
-                  <span className="absolute -bottom-1 left-0 right-0 h-1.5 bg-[#FF8500]/30 rounded-full" />
-                </span>{" "}
-                WEB EXPERIENCES
-              </span>
-            </h1>
+            <HeroEntrance delay={0.12}>
+              <p className="text-sm sm:text-base font-bold uppercase tracking-widest text-[#FF8500] mb-2">
+                Tabassum Aktar Sadia
+              </p>
+              <h1 className="editorial-heading text-4xl sm:text-6xl xl:text-7xl text-[#171717] tracking-tight mb-6">
+                <span className="block leading-[0.94]">BUILDING</span>
+                <span className="block leading-[0.94]">
+                  <span className="text-[#FF8500] relative inline-block">
+                    RELIABLE
+                    <span className="absolute -bottom-1 left-0 right-0 h-1.5 bg-[#FF8500]/25 rounded-full" />
+                  </span>{" "}
+                  WEB
+                </span>
+                <span className="block leading-[0.94]">EXPERIENCES.</span>
+              </h1>
+            </HeroEntrance>
 
-            {/* Introduction Copy */}
-            <p className="text-base sm:text-lg text-[#555555] font-normal leading-relaxed max-w-2xl mb-8">
-              {profileData.heroIntro}
-            </p>
+            <HeroEntrance delay={0.2}>
+              <p className="text-base sm:text-lg text-[#555555] leading-relaxed max-w-xl mb-8">
+                Computer Science &amp; Engineering graduate crafting responsive web apps, reliable backend APIs, and quality-tested digital products.
+              </p>
+            </HeroEntrance>
 
-            {/* Action Buttons */}
-            <div className="flex flex-wrap items-center gap-4 mb-10">
-              <Link
-                href="/projects"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#171717] text-white font-bold text-xs sm:text-sm uppercase tracking-wider hover:bg-[#FF8500] transition-all duration-300 shadow-md hover:shadow-lg active:scale-95 group"
-              >
-                <span>View Projects</span>
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </Link>
+            <HeroEntrance delay={0.28}>
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-10">
+                <Link
+                  href="/projects"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#171717] text-white font-bold text-xs sm:text-sm uppercase tracking-wider hover:bg-[#FF8500] transition-colors duration-200 shadow-md hover:shadow-lg active:scale-95 group"
+                >
+                  <span>View My Projects</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </Link>
 
-              <Link
-                href="/contact"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white text-[#171717] font-bold text-xs sm:text-sm uppercase tracking-wider border-2 border-[#171717] hover:bg-[#171717] hover:text-white transition-all duration-300 shadow-xs active:scale-95"
-              >
-                <span>Let&apos;s Connect</span>
-              </Link>
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white text-[#171717] font-bold text-xs sm:text-sm uppercase tracking-wider border-2 border-[#171717] hover:bg-[#171717] hover:text-white transition-colors duration-200 active:scale-95"
+                >
+                  <span>Contact Me</span>
+                </Link>
 
-              <a
-                href={profileData.cvDownloads[0].path}
-                download={profileData.cvDownloads[0].fileName}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#E8E2DC] text-[#171717] font-bold text-xs sm:text-sm uppercase tracking-wider hover:bg-[#DDD5CC] transition-all duration-200 shadow-xs"
-                title="Get My CV (PDF)"
-              >
-                <Download className="w-4 h-4 text-[#FF8500]" />
-                <span>Get My CV</span>
-              </a>
-            </div>
+                <a
+                  href={primaryCv.path}
+                  download={primaryCv.fileName}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#E8E2DC] text-[#171717] font-bold text-xs sm:text-sm uppercase tracking-wider hover:bg-[#DDD5CC] transition-colors duration-200"
+                  title="Download CV (PDF)"
+                >
+                  <Download className="w-4 h-4 text-[#FF8500]" />
+                  <span>Download CV</span>
+                </a>
+              </div>
+            </HeroEntrance>
 
-            {/* Key Information Badges */}
-            <div className="grid grid-cols-3 gap-3 max-w-lg pt-6 border-t border-[#DDD5CC]">
-              {profileData.highlights.map((h, i) => (
-                <div key={i} className="flex flex-col">
+            {/* Compact Animated Key Facts */}
+            <HeroEntrance delay={0.36}>
+              <div className="grid grid-cols-3 gap-4 max-w-md pt-6 border-t border-[#DDD5CC]">
+                <div className="flex flex-col">
                   <span className="text-2xl sm:text-3xl font-black text-[#171717] tracking-tight">
-                    {h.value}
+                    <AnimatedCounter target={7} suffix="+" />
                   </span>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[#777777]">
-                    {h.label}
+                    Client Platforms
                   </span>
                 </div>
-              ))}
-            </div>
+                <div className="flex flex-col">
+                  <span className="text-2xl sm:text-3xl font-black text-[#171717] tracking-tight">
+                    Full-Stack
+                  </span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#777777]">
+                    Web &amp; APIs
+                  </span>
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-2xl sm:text-3xl font-black text-[#171717] tracking-tight">
+                    <AnimatedCounter target={3.97} decimals={2} />
+                  </span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#777777]">
+                    AIUB CGPA
+                  </span>
+                </div>
+              </div>
+            </HeroEntrance>
           </div>
 
-          {/* Right Column: Creative Portrait Composition (5 Cols) */}
-          <div className="lg:col-span-5 relative flex justify-center items-center">
-            {/* Orange Geometric Backdrop Shape */}
-            <div className="absolute w-[300px] sm:w-[380px] h-[360px] sm:h-[460px] bg-[#FF8500] rounded-3xl -rotate-6 transition-transform duration-500 hover:rotate-0 shadow-2xl" />
+          {/* Right Column: Portrait */}
+          <div className="lg:col-span-5 relative flex justify-center items-center py-6 lg:py-0">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, rotate: -10 }}
+              animate={{ opacity: 1, scale: 1, rotate: -6 }}
+              transition={{ duration: 0.7, delay: 0.18, ease: EDITORIAL_EASE }}
+              className="absolute w-[270px] sm:w-[350px] h-[340px] sm:h-[430px] bg-[#FF8500] rounded-3xl shadow-2xl"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, rotate: 6 }}
+              animate={{ opacity: 1, scale: 1, rotate: 3 }}
+              transition={{ duration: 0.7, delay: 0.24, ease: EDITORIAL_EASE }}
+              className="absolute w-[270px] sm:w-[350px] h-[340px] sm:h-[430px] border-2 border-[#171717] rounded-3xl pointer-events-none"
+            />
 
-            {/* Secondary geometric accent border */}
-            <div className="absolute w-[300px] sm:w-[380px] h-[360px] sm:h-[460px] border-2 border-[#171717] rounded-3xl rotate-3 pointer-events-none" />
-
-            {/* Circular decorative badge */}
-            <div className="absolute -top-4 -right-4 w-16 h-16 rounded-full bg-[#171717] text-white flex flex-col items-center justify-center z-20 shadow-lg border-2 border-white">
-              <span className="text-[10px] font-bold tracking-widest uppercase text-[#FF8500]">AIUB</span>
-              <span className="text-xs font-black">3.97</span>
-            </div>
-
-            {/* Portrait Container */}
-            <div className="relative w-[280px] sm:w-[360px] h-[380px] sm:h-[480px] rounded-2xl overflow-hidden bg-[#E8E2DC] shadow-xl z-10 border border-[#D9D1C7] group">
+            <motion.div
+              initial={{ opacity: 0, y: 24, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.75, delay: 0.15, ease: EDITORIAL_EASE }}
+              className="relative w-[260px] sm:w-[340px] h-[350px] sm:h-[450px] rounded-2xl overflow-hidden bg-[#E8E2DC] shadow-xl z-10 border border-[#D9D1C7] group"
+            >
               <Image
                 src={profileData.portraitImage}
-                alt="Tabassum Aktar Sadia"
+                alt="Portrait of Tabassum Aktar Sadia"
                 fill
                 priority
                 className="object-cover object-top filter grayscale contrast-105 group-hover:grayscale-0 transition-all duration-700"
-                sizes="(max-width: 768px) 280px, 360px"
+                sizes="(max-width: 768px) 260px, 340px"
               />
-
-              {/* Gradient overlay at bottom for text legibility */}
-              <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#171717]/90 via-[#171717]/50 to-transparent flex flex-col justify-end p-4 text-white">
+              <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#171717]/90 via-[#171717]/40 to-transparent flex flex-col justify-end p-4 text-white">
                 <span className="text-xs font-black uppercase tracking-wider text-[#FF8500]">
                   Tabassum Aktar Sadia
                 </span>
-                <span className="text-[11px] text-[#DDDDDD] font-medium">
+                <span className="text-[11px] text-[#DDDDDD]">
                   Full-Stack Developer · Dhaka, BD
                 </span>
               </div>
-            </div>
+            </motion.div>
 
-            {/* Floating verification badge */}
-            <div className="absolute -bottom-5 -left-3 sm:-left-6 bg-white py-2.5 px-4 rounded-xl shadow-xl border border-[#E3DDD6] z-20 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-[#FF8500]/15 flex items-center justify-center text-[#FF8500]">
-                <CheckCircle className="w-4 h-4" />
+            <motion.div
+              initial={{ opacity: 0, x: -16 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6, delay: 0.45, ease: EDITORIAL_EASE }}
+              className="absolute bottom-1 sm:-bottom-4 left-2 sm:-left-4 bg-white py-2.5 px-3.5 rounded-xl shadow-lg border border-[#E3DDD6] z-20 flex items-center gap-2.5"
+            >
+              <div className="w-8 h-8 rounded-full bg-[#FF8500]/15 flex items-center justify-center text-[#FF8500] shrink-0">
+                <CheckCircle2 className="w-4 h-4" />
               </div>
               <div className="flex flex-col">
                 <span className="text-[11px] font-bold text-[#171717] leading-tight">
-                  7+ Production
+                  Dcastalia Limited
                 </span>
                 <span className="text-[10px] text-[#777777]">
-                  Dcastalia Client Experience
+                  Web Development Intern
                 </span>
               </div>
-            </div>
+            </motion.div>
           </div>
-
         </div>
 
         {/* Scroll Indicator */}
-        <div className="flex justify-center mt-12 sm:mt-16">
+        <div className="hidden sm:flex justify-center mt-12">
           <a
             href="#capabilities"
-            className="flex flex-col items-center gap-1.5 text-[#777777] hover:text-[#FF8500] transition-colors group"
-            aria-label="Scroll to core capabilities"
+            className="flex flex-col items-center gap-1 text-[#777777] hover:text-[#FF8500] transition-colors"
+            aria-label="Scroll to core strengths"
           >
             <span className="text-[10px] uppercase font-bold tracking-widest">
-              Explore Capabilities
+              Scroll
             </span>
-            <ChevronDown className="w-4 h-4 animate-bounce text-[#FF8500]" />
+            <ChevronDown className="w-4 h-4 text-[#FF8500]" />
           </a>
         </div>
       </div>

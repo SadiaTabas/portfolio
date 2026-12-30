@@ -103,19 +103,19 @@ export default function ContactForm() {
           </p>
 
           <div className="p-4 rounded-xl bg-white border border-[#E8E2DC] text-left max-w-lg mx-auto mb-6 text-xs space-y-2">
-            <div className="flex justify-between border-b border-[#F0EBE5] pb-1.5">
-              <span className="text-[#888888] font-medium">To:</span>
-              <span className="font-mono font-bold text-[#171717]">tabassum.aktar24@gmail.com</span>
+            <div className="flex flex-wrap justify-between gap-2 border-b border-[#F0EBE5] pb-1.5">
+              <span className="text-[#888888] font-medium shrink-0">To:</span>
+              <span className="font-mono font-bold text-[#171717] break-all">tabassum.aktar24@gmail.com</span>
             </div>
-            <div className="flex justify-between border-b border-[#F0EBE5] pb-1.5">
-              <span className="text-[#888888] font-medium">Subject:</span>
-              <span className="font-semibold text-[#171717] truncate max-w-[260px] sm:max-w-[320px]">
+            <div className="flex flex-wrap justify-between gap-2 border-b border-[#F0EBE5] pb-1.5">
+              <span className="text-[#888888] font-medium shrink-0">Subject:</span>
+              <span className="font-semibold text-[#171717] break-words">
                 {formData.subject}
               </span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-[#888888] font-medium">From:</span>
-              <span className="font-medium text-[#171717] truncate max-w-[260px] sm:max-w-[320px]">
+            <div className="flex flex-wrap justify-between gap-2">
+              <span className="text-[#888888] font-medium shrink-0">From:</span>
+              <span className="font-medium text-[#171717] break-all">
                 {formData.name} &lt;{formData.email}&gt;
               </span>
             </div>
@@ -277,17 +277,17 @@ export default function ContactForm() {
             <button
               type="button"
               onClick={copyEmail}
-              className="text-xs font-bold text-[#777777] hover:text-[#171717] flex items-center gap-1.5"
+              className="text-xs font-bold text-[#777777] hover:text-[#171717] flex items-center gap-1.5 max-w-full"
             >
               {copiedEmail ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-green-600" />
-                  <span className="text-green-600">Email Copied to Clipboard!</span>
+                  <Check className="w-3.5 h-3.5 text-green-600 shrink-0" />
+                  <span className="text-green-600">Email Copied!</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5 text-[#FF8500]" />
-                  <span>Copy tabassum.aktar24@gmail.com</span>
+                  <Copy className="w-3.5 h-3.5 text-[#FF8500] shrink-0" />
+                  <span className="truncate">Copy tabassum.aktar24@gmail.com</span>
                 </>
               )}
             </button>

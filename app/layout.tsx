@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Navbar from "@/components/navigation/Navbar";
 import Footer from "@/components/layout/Footer";
-import DiscrepancyNotice from "@/components/ui/DiscrepancyNotice";
+import { MotionProvider } from "@/components/ui/MotionPrimitives";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://tabassum-aktar-sadia.dev"),
@@ -100,11 +100,12 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-screen bg-[#F3EEEA] text-[#171717] flex flex-col font-sans selection:bg-[#FF8500] selection:text-white">
-        <Navbar />
-        <main className="flex-grow pt-20 sm:pt-24">{children}</main>
-        <DiscrepancyNotice />
-        <Footer />
+      <body className="min-h-screen bg-[#F3EEEA] text-[#171717] flex flex-col font-sans selection:bg-[#FF8500] selection:text-white overflow-x-clip">
+        <MotionProvider>
+          <Navbar />
+          <main className="flex-grow pt-20 sm:pt-24">{children}</main>
+          <Footer />
+        </MotionProvider>
       </body>
     </html>
   );
