@@ -57,9 +57,10 @@ export default function MeadowPortfolio3D() {
   const [isTouring, setIsTouring] = useState(false);
   const [freeExplore, setFreeExplore] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [musicEnabled, setMusicEnabled] = useState(false);
+  const [musicEnabled, setMusicEnabled] = useState(true);
   const [modalProject, setModalProject] = useState<Project | null>(null);
   const audioRef = useRef<AmbientAudioController | null>(null);
+  const musicEnabledRef = useRef(true);
 
   // Shared animation-loop refs (avoid React re-renders per frame)
   const targetTRef = useRef(0);
@@ -93,16 +94,62 @@ export default function MeadowPortfolio3D() {
     isTouringRef.current = isTouring;
   }, [isTouring]);
 
-  // Initialize ambient music controller (OFF by default to respect autoplay policies)
+  // Initialize ambient music controller (ON by default, safe autoplay unlock + tab visibility)
   useEffect(() => {
-    audioRef.current = createAmbientAudio("/audio/meadow-breeze.mp3");
-    // Read stored preference flag without auto-playing before a user gesture
+    const ctrl = createAmbientAudio("/audio/meadow-breeze.mp3");
+    audioRef.current = ctrl;
+
+    let shouldPlay = true;
     try {
       const saved = window.localStorage.getItem("portfolio_music_enabled");
-      if (saved === "false") setMusicEnabled(false);
+      if (saved === "false") shouldPlay = false;
     } catch {}
+
+    musicEnabledRef.current = shouldPlay;
+    setMusicEnabled(shouldPlay);
+
+    const removeUnlockListeners = () => {
+      window.removeEventListener("pointerdown", unlockOnFirstGesture);
+      window.removeEventListener("keydown", unlockOnFirstGesture);
+      window.removeEventListener("touchstart", unlockOnFirstGesture);
+      window.removeEventListener("click", unlockOnFirstGesture);
+    };
+
+    const unlockOnFirstGesture = (ev: Event) => {
+      // Do not auto-start if user just clicked the mute toggle button itself
+      const target = ev.target as HTMLElement | null;
+      if (target?.closest?.('button[aria-label*="background music"]')) {
+        removeUnlockListeners();
+        return;
+      }
+      removeUnlockListeners();
+      if (musicEnabledRef.current && !document.hidden) {
+        void ctrl.play().catch(() => {});
+      }
+    };
+
+    if (shouldPlay) {
+      // Attempt immediately (silently falls back to first gesture if blocked by autoplay policy)
+      void ctrl.play().catch(() => {});
+      window.addEventListener("pointerdown", unlockOnFirstGesture, { passive: true, once: true });
+      window.addEventListener("keydown", unlockOnFirstGesture, { passive: true, once: true });
+      window.addEventListener("touchstart", unlockOnFirstGesture, { passive: true, once: true });
+      window.addEventListener("click", unlockOnFirstGesture, { passive: true, once: true });
+    }
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        ctrl.pause();
+      } else if (musicEnabledRef.current) {
+        void ctrl.play().catch(() => {});
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     return () => {
-      audioRef.current?.dispose();
+      removeUnlockListeners();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      ctrl.dispose();
       audioRef.current = null;
     };
   }, []);
@@ -110,16 +157,18 @@ export default function MeadowPortfolio3D() {
   const toggleMusic = useCallback(async () => {
     const ctrl = audioRef.current;
     if (!ctrl) return;
-    if (musicEnabled) {
+    if (musicEnabledRef.current) {
+      musicEnabledRef.current = false;
       ctrl.pause();
       setMusicEnabled(false);
       try { window.localStorage.setItem("portfolio_music_enabled", "false"); } catch {}
     } else {
+      musicEnabledRef.current = true;
       setMusicEnabled(true);
       try { window.localStorage.setItem("portfolio_music_enabled", "true"); } catch {}
-      await ctrl.play();
+      await ctrl.play().catch(() => {});
     }
-  }, [musicEnabled]);
+  }, []);
 
   useEffect(() => {
     freeExploreRef.current = freeExplore;
@@ -527,18 +576,19 @@ export default function MeadowPortfolio3D() {
         speedFactor = t >= 0.995 && splineVelocity < 0.01 ? 0.0 : THREE.MathUtils.clamp(splineVelocity * 5.2, 0.0, 3.6);
 
         const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
-        const mobileScale = window.innerWidth < 768 ? 1.32 : 1.0;
+        const isPortrait = window.innerWidth / Math.max(1, window.innerHeight) < 1;
+        const mobileScale = isPortrait ? 1.48 : 1.0;
         desiredCamPos
           .copy(pos)
           .addScaledVector(tan, -7.8 * mobileScale)
-          .addScaledVector(right, 2.2 * mobileScale);
+          .addScaledVector(right, isPortrait ? 0.5 : 2.2);
         desiredCamPos.y = Math.max(
-          getTerrainHeight(desiredCamPos.x, desiredCamPos.z) + 2.8,
-          pos.y + 3.4 * mobileScale
+          getTerrainHeight(desiredCamPos.x, desiredCamPos.z) + 2.6,
+          pos.y + (isPortrait ? 3.2 : 3.4)
         );
 
-        desiredLook.copy(pos).addScaledVector(tan, 4.5);
-        desiredLook.y = pos.y + 1.5;
+        desiredLook.copy(pos).addScaledVector(tan, isPortrait ? 5.2 : 4.5);
+        desiredLook.y = pos.y + (isPortrait ? 3.35 : 1.5);
 
         // Deadband threshold prevents micro-jitter / bounce at Contact 100%
         if (camera.position.distanceTo(desiredCamPos) < 0.005) {
@@ -852,8 +902,8 @@ export default function MeadowPortfolio3D() {
         </div>
       )}
 
-      {/* Bottom Controls & Trail Progress */}
-      <div className="fixed bottom-4 left-4 right-4 z-30 flex items-center justify-between gap-3 pointer-events-none">
+      {/* Bottom Controls & Trail Progress (centered horizontally on mobile) */}
+      <div className="fixed bottom-4 pb-[env(safe-area-inset-bottom)] left-4 right-4 z-30 flex items-center justify-center sm:justify-between gap-3 pointer-events-none">
         <div className="pointer-events-auto flex items-center gap-2 bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-full px-3 py-2 shadow-lg">
           <button
             type="button"
@@ -921,57 +971,57 @@ export default function MeadowPortfolio3D() {
       {!freeExplore && (
         <div className="fixed inset-x-0 top-[4.5rem] sm:top-20 bottom-[5rem] sm:bottom-16 z-20 pointer-events-none flex items-start sm:items-center justify-start px-4 sm:px-8 lg:px-12 pt-2 sm:pt-0">
           {activeStop === 0 && (
-            <div className="pointer-events-auto w-full max-w-md max-h-[calc(100dvh-10.5rem)] overflow-y-auto overscroll-contain bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-2xl break-words">
-              <span className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-widest text-[#FF8500] mb-2">
-                <span className="w-2 h-2 rounded-full bg-[#FF8500]" />
+            <div className="pointer-events-auto w-full max-w-[calc(100vw-2rem)] sm:max-w-md max-h-[calc(100dvh-10.5rem)] overflow-y-auto overscroll-contain bg-white/90 sm:bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-2xl break-words">
+              <span className="inline-flex items-center gap-1.5 sm:gap-2 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-widest text-[#FF8500] mb-1.5 sm:mb-2">
+                <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#FF8500]" />
                 Full-Stack Developer · AIUB Graduate
               </span>
-              <h1 className="editorial-heading text-3xl sm:text-4xl text-[#171717] mb-3">
+              <h1 className="editorial-heading text-2xl sm:text-4xl leading-tight text-[#171717] mb-1.5 sm:mb-3">
                 TABASSUM AKTAR <span className="text-[#FF8500]">SADIA.</span>
               </h1>
-              <p className="text-xs sm:text-sm text-[#333333] leading-relaxed mb-5">
+              <p className="text-[11px] sm:text-sm text-[#333333] leading-snug sm:leading-relaxed mb-2.5 sm:mb-5">
                 Computer Science and Engineering graduate from AIUB with hands-on experience building full-stack web apps, backend APIs, and quality-tested software.
               </p>
-              <div className="flex flex-wrap gap-2 mb-4">
+              <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-2 sm:mb-4">
                 <button
                   type="button"
                   onClick={() => {
                     setFreeExplore(false);
                     setIsTouring(true);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#FF8500] hover:bg-[#E67700] text-white text-xs font-extrabold uppercase tracking-wider shadow-md transition-colors"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-full bg-[#FF8500] hover:bg-[#E67700] text-white text-[10px] sm:text-xs font-extrabold uppercase tracking-wider shadow-md transition-colors"
                 >
-                  <Play className="w-3.5 h-3.5" />
+                  <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                   <span>Start Guided Tour</span>
                 </button>
                 <button
                   type="button"
                   onClick={toggleFreeExplore}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#171717] hover:bg-[#333333] text-white text-xs font-bold uppercase tracking-wider transition-colors"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-full bg-[#171717] hover:bg-[#333333] text-white text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-colors"
                 >
-                  <Compass className="w-3.5 h-3.5" />
+                  <Compass className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                   <span>Free Explore</span>
                 </button>
               </div>
               <Link
                 href="/portfolio"
-                className="mb-4 inline-flex w-full sm:w-auto items-center justify-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-[#FFF6ED] text-[#171717] hover:text-[#FF8500] border border-[#DDD5CC] hover:border-[#FF8500] text-xs font-extrabold uppercase tracking-wider transition-colors shadow-sm"
+                className="mb-2 sm:mb-4 inline-flex w-full sm:w-auto items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white hover:bg-[#FFF6ED] text-[#171717] hover:text-[#FF8500] border border-[#DDD5CC] hover:border-[#FF8500] text-[10px] sm:text-xs font-extrabold uppercase tracking-wider transition-colors shadow-sm"
               >
                 <span>View Full Portfolio</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#FF8500]" />
+                <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FF8500]" />
               </Link>
-              <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#171717]/10">
-                <a href={socialsData.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-[11px] font-bold text-[#171717] hover:bg-[#171717] hover:text-white transition-colors">
-                  <Github className="w-3.5 h-3.5" /> GitHub
+              <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 pt-2 sm:pt-3 border-t border-[#171717]/10 overflow-x-auto">
+                <a href={socialsData.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full bg-white text-[10px] sm:text-[11px] font-bold text-[#171717] hover:bg-[#171717] hover:text-white transition-colors shrink-0">
+                  <Github className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> GitHub
                 </a>
-                <a href={socialsData.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-[11px] font-bold text-[#171717] hover:bg-[#0A66C2] hover:text-white transition-colors">
-                  <Linkedin className="w-3.5 h-3.5" /> LinkedIn
+                <a href={socialsData.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full bg-white text-[10px] sm:text-[11px] font-bold text-[#171717] hover:bg-[#0A66C2] hover:text-white transition-colors shrink-0">
+                  <Linkedin className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> LinkedIn
                 </a>
-                <a href={`mailto:${socialsData.email}`} aria-label="Email" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-[11px] font-bold text-[#171717] hover:bg-[#FF8500] hover:text-white transition-colors">
-                  <Mail className="w-3.5 h-3.5" /> Email
+                <a href={`mailto:${socialsData.email}`} aria-label="Email" className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full bg-white text-[10px] sm:text-[11px] font-bold text-[#171717] hover:bg-[#FF8500] hover:text-white transition-colors shrink-0">
+                  <Mail className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> Email
                 </a>
               </div>
-              <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#666666] flex items-center gap-1">
+              <p className="hidden sm:flex mt-3 text-[10px] font-bold uppercase tracking-wider text-[#666666] items-center gap-1">
                 <ChevronDown className="w-3.5 h-3.5 text-[#FF8500]" />
                 Scroll to ride the trail
               </p>

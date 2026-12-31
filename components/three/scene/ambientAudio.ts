@@ -12,7 +12,7 @@ export interface AmbientAudioController {
   dispose: () => void;
 }
 
-const TARGET_VOLUME = 0.28;
+const TARGET_VOLUME = 0.18;
 const FADE_MS = 650;
 
 export function createAmbientAudio(src = "/audio/meadow-breeze.mp3"): AmbientAudioController {
