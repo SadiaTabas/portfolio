@@ -26,10 +26,13 @@ import {
   ChevronRight,
   RotateCcw,
   Menu,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
-import { createWorld, createTrailCurve, getTerrainHeight } from "@/components/three/scene/createWorld";
+import { createWorld, createTrailCurve, getTerrainHeight, type BreezeState } from "@/components/three/scene/createWorld";
 import { createCyclist } from "@/components/three/scene/createCyclist";
 import { createLandmarks, type PedestalHit } from "@/components/three/scene/createLandmarks";
+import { createAmbientAudio, type AmbientAudioController } from "@/components/three/scene/ambientAudio";
 import { projectsData, type Project } from "@/data/projects";
 import { profileData } from "@/data/profile";
 import { socialsData } from "@/data/socials";
@@ -54,7 +57,9 @@ export default function MeadowPortfolio3D() {
   const [isTouring, setIsTouring] = useState(false);
   const [freeExplore, setFreeExplore] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [musicEnabled, setMusicEnabled] = useState(false);
   const [modalProject, setModalProject] = useState<Project | null>(null);
+  const audioRef = useRef<AmbientAudioController | null>(null);
 
   // Shared animation-loop refs (avoid React re-renders per frame)
   const targetTRef = useRef(0);
@@ -79,6 +84,34 @@ export default function MeadowPortfolio3D() {
   useEffect(() => {
     isTouringRef.current = isTouring;
   }, [isTouring]);
+
+  // Initialize ambient music controller (OFF by default to respect autoplay policies)
+  useEffect(() => {
+    audioRef.current = createAmbientAudio("/audio/meadow-breeze.mp3");
+    // Read stored preference flag without auto-playing before a user gesture
+    try {
+      const saved = window.localStorage.getItem("portfolio_music_enabled");
+      if (saved === "false") setMusicEnabled(false);
+    } catch {}
+    return () => {
+      audioRef.current?.dispose();
+      audioRef.current = null;
+    };
+  }, []);
+
+  const toggleMusic = useCallback(async () => {
+    const ctrl = audioRef.current;
+    if (!ctrl) return;
+    if (musicEnabled) {
+      ctrl.pause();
+      setMusicEnabled(false);
+      try { window.localStorage.setItem("portfolio_music_enabled", "false"); } catch {}
+    } else {
+      setMusicEnabled(true);
+      try { window.localStorage.setItem("portfolio_music_enabled", "true"); } catch {}
+      await ctrl.play();
+    }
+  }, [musicEnabled]);
 
   useEffect(() => {
     freeExploreRef.current = freeExplore;
@@ -465,8 +498,15 @@ export default function MeadowPortfolio3D() {
         camera.lookAt(camLook);
       }
 
-      cyclist.update(elapsed, speedFactor, turnLean);
-      world.update(elapsed);
+      // Shared slow breeze (bataas) gust cycle every ~9s breathing across flowers & cyclist
+      const gust = prefersReducedMotion ? 0 : Math.pow(Math.max(0, Math.sin(elapsed * 0.68)), 2);
+      const breeze: BreezeState = {
+        time: elapsed,
+        strength: prefersReducedMotion ? 0 : 1.0,
+        gust,
+      };
+      cyclist.update(elapsed, speedFactor, turnLean, gust);
+      world.update(elapsed, breeze);
       landmarks.update(elapsed);
       if (composer) composer.render();
       else renderer.render(scene, camera);
@@ -784,6 +824,21 @@ export default function MeadowPortfolio3D() {
           >
             <Compass className="w-3 h-3" />
             <span>{freeExplore ? "Exit Explore / Tour" : "Free Explore"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleMusic}
+            aria-label={musicEnabled ? "Mute background music" : "Play background music"}
+            aria-pressed={musicEnabled}
+            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider transition-colors ${
+              musicEnabled
+                ? "bg-[#FF8500]/15 text-[#D96B00] border border-[#FF8500]/40"
+                : "bg-white text-[#555555] hover:text-[#171717] hover:bg-[#F3EEEA]"
+            }`}
+          >
+            {musicEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+            <span className="hidden sm:inline">{musicEnabled ? "Music" : "Muted"}</span>
           </button>
         </div>
 

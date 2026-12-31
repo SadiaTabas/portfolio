@@ -3,7 +3,7 @@ import { createContactShadowTexture } from "@/components/three/scene/createWorld
 
 export interface CyclistRig {
   root: THREE.Group;
-  update: (time: number, speed: number, turnLean: number) => void;
+  update: (time: number, speed: number, turnLean: number, breezeGust?: number) => void;
 }
 
 export interface CyclistOptions {
@@ -529,7 +529,7 @@ export function createCyclist(options: CyclistOptions = {}): CyclistRig {
 
   return {
     root,
-    update(time: number, speed: number, turnLean: number) {
+    update(time: number, speed: number, turnLean: number, breezeGust = 0) {
       const moving = Math.abs(speed) > 0.05;
       const clampedSpeed = moving ? speed : 0;
       wheelAngle += 0.048 * clampedSpeed;
@@ -554,12 +554,15 @@ export function createCyclist(options: CyclistOptions = {}): CyclistRig {
       dressGroup.rotation.x = (moving ? -0.02 : 0.0) + Math.sin(time * 4.0) * (moving ? 0.022 : 0.008);
       dressGroup.rotation.z = Math.cos(time * 2.8) * (moving ? 0.02 : 0.008);
 
-      // Gentle breeze flutter on peach scarf & flowing ponytail with bow
-      const windAmp = moving ? 0.16 + Math.min(0.16, Math.abs(clampedSpeed) * 0.07) : 0.06;
-      scarfTail1.rotation.x = 0.14 - Math.abs(clampedSpeed) * 0.06 + Math.sin(time * 6.5) * windAmp;
-      scarfTail2.rotation.x = 0.2 - Math.abs(clampedSpeed) * 0.05 + Math.cos(time * 5.8) * windAmp;
-      hairFlow.rotation.x = 0.05 + Math.abs(clampedSpeed) * 0.08 + Math.sin(time * 4.8) * (windAmp * 0.55);
-      hairFlow.rotation.z = Math.cos(time * 3.6) * (windAmp * 0.22);
+      // Breeze (bataas) synced flutter on peach scarf, pink bow ribbons & ponytail
+      const windAmp =
+        (moving ? 0.16 + Math.min(0.16, Math.abs(clampedSpeed) * 0.07) : 0.07) +
+        breezeGust * 0.18;
+      scarfTail1.rotation.x = 0.14 - Math.abs(clampedSpeed) * 0.06 - breezeGust * 0.16 + Math.sin(time * 6.5) * windAmp;
+      scarfTail2.rotation.x = 0.2 - Math.abs(clampedSpeed) * 0.05 - breezeGust * 0.12 + Math.cos(time * 5.8) * windAmp;
+      bowGroup.rotation.z = Math.sin(time * 4.2) * (0.04 + breezeGust * 0.08);
+      hairFlow.rotation.x = 0.05 + Math.abs(clampedSpeed) * 0.08 + breezeGust * 0.14 + Math.sin(time * 4.8) * (windAmp * 0.55);
+      hairFlow.rotation.z = Math.cos(time * 3.6) * (windAmp * 0.24);
     },
   };
 }

@@ -31,12 +31,18 @@ export function createTrailCurve(): THREE.CatmullRomCurve3 {
   return new THREE.CatmullRomCurve3(points, false, "catmullrom", 0.5);
 }
 
+export interface BreezeState {
+  time: number;
+  strength: number;
+  gust: number;
+}
+
 export interface WorldHandles {
   clouds: THREE.Group[];
   wildflowers: THREE.InstancedMesh;
   grass: THREE.InstancedMesh;
   pollen: THREE.Points;
-  update: (time: number) => void;
+  update: (time: number, breeze?: BreezeState) => void;
   dispose: () => void;
 }
 
@@ -929,17 +935,28 @@ export function createWorld(scene: THREE.Scene, curve: THREE.CatmullRomCurve3): 
     wildflowers,
     grass,
     pollen,
-    update(time: number) {
+    update(time: number, breeze?: BreezeState) {
+      const gust = breeze?.gust ?? 0;
+      const strength = breeze?.strength ?? 1;
+      const windT = breeze?.time ?? time;
+      const gustMult = 1 + gust * 1.4;
+
       for (let i = 0; i < clouds.length; i++) {
         const c = clouds[i];
-        c.position.x = c.userData.baseX + Math.sin(time * 0.08 * c.userData.speed + i) * 6;
+        c.position.x = c.userData.baseX + Math.sin(windT * 0.08 * c.userData.speed + i) * (6 + gust * 2.5);
       }
-      grass.rotation.z = Math.sin(time * 0.95) * 0.0032;
-      lavender.rotation.z = Math.sin(time * 0.95 + 0.3) * 0.0055;
-      roses.rotation.z = Math.sin(time * 0.9 + 0.6) * 0.0028;
-      wildflowers.rotation.z = Math.sin(time * 1.0 + 0.4) * 0.0035;
-      pollen.position.x = Math.sin(time * 0.35) * 1.6;
-      pollen.position.y = Math.cos(time * 0.28) * 0.48;
+
+      // Synchronized directional breeze (bataas) sweeping across meadow & flowerbeds
+      grass.rotation.z = Math.sin(windT * 1.15) * 0.004 * strength * gustMult;
+      grass.rotation.x = Math.cos(windT * 0.8) * 0.0018 * gustMult;
+      lavender.rotation.z = Math.sin(windT * 1.15 + 0.35) * 0.0085 * strength * gustMult;
+      roses.rotation.z = Math.sin(windT * 1.05 + 0.65) * 0.0045 * strength * gustMult;
+      wildflowers.rotation.z = Math.sin(windT * 1.1 + 0.45) * 0.005 * strength * gustMult;
+
+      // Drifting petals riding the gentle breeze vector with wrap-around bounds
+      pollen.position.x = ((windT * (0.42 + gust * 0.38)) % 18) - 9;
+      pollen.position.y = Math.cos(windT * 0.42) * (0.55 + gust * 0.35);
+      pollen.position.z = Math.sin(windT * 0.25) * 1.8;
     },
     dispose() {
       terrainPbr.map.dispose();
