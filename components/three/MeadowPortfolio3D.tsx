@@ -953,6 +953,13 @@ export default function MeadowPortfolio3D() {
                   <span>Free Explore</span>
                 </button>
               </div>
+              <Link
+                href="/portfolio"
+                className="mb-4 inline-flex w-full sm:w-auto items-center justify-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-[#FFF6ED] text-[#171717] hover:text-[#FF8500] border border-[#DDD5CC] hover:border-[#FF8500] text-xs font-extrabold uppercase tracking-wider transition-colors shadow-sm"
+              >
+                <span>View Full Portfolio</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#FF8500]" />
+              </Link>
               <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#171717]/10">
                 <a href={socialsData.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-[11px] font-bold text-[#171717] hover:bg-[#171717] hover:text-white transition-colors">
                   <Github className="w-3.5 h-3.5" /> GitHub
