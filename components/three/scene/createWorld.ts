@@ -2,24 +2,24 @@ import * as THREE from "three";
 
 /**
  * Deterministic rolling meadow height function so terrain, trail, trees,
- * turf clusters, wildflowers, landmarks, and the cyclist all sit flush on the ground.
+ * flowerbeds, landmarks, and the cyclist all sit flush on the ground.
  */
 export function getTerrainHeight(x: number, z: number): number {
   const gentleRoll =
-    Math.sin(x * 0.045) * Math.cos(z * 0.04) * 1.55 +
-    Math.sin(z * 0.024 + 0.8) * 1.2 +
-    Math.cos(x * 0.09 - z * 0.05) * 0.42 +
-    Math.sin(x * 0.14 + z * 0.11) * 0.16;
+    Math.sin(x * 0.045) * Math.cos(z * 0.04) * 1.5 +
+    Math.sin(z * 0.024 + 0.8) * 1.15 +
+    Math.cos(x * 0.09 - z * 0.05) * 0.38 +
+    Math.sin(x * 0.14 + z * 0.11) * 0.14;
   const trailCenterX = Math.sin(z * 0.055) * 7.5 + Math.cos(z * 0.028) * 3.0;
   const distFromSpine = Math.abs(x - trailCenterX);
   const valleyFlatten = THREE.MathUtils.smoothstep(distFromSpine, 2.2, 11.5);
-  const hillRise = Math.max(0, (-z - 15) * 0.045);
+  const hillRise = Math.max(0, (-z - 15) * 0.044);
   return gentleRoll * (0.28 + 0.72 * valleyFlatten) + hillRise;
 }
 
 /**
- * Winding CatmullRomCurve3 dirt trail running from the foreground (z = 38)
- * gracefully into the late-afternoon distance (z = -86).
+ * Winding CatmullRomCurve3 garden path running from foreground (z = 38)
+ * gracefully into the sunlit distance (z = -86).
  */
 export function createTrailCurve(): THREE.CatmullRomCurve3 {
   const zStops = [38, 22, 6, -10, -26, -42, -58, -74, -86];
@@ -40,19 +40,15 @@ export interface WorldHandles {
   dispose: () => void;
 }
 
-/**
- * Soft radial ambient-occlusion / contact shadow disc texture so objects
- * feel grounded directly onto the soil and grass.
- */
 export function createContactShadowTexture(): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 128;
   canvas.height = 128;
   const ctx = canvas.getContext("2d")!;
   const grad = ctx.createRadialGradient(64, 64, 8, 64, 64, 60);
-  grad.addColorStop(0.0, "rgba(18, 24, 14, 0.48)");
-  grad.addColorStop(0.55, "rgba(18, 24, 14, 0.22)");
-  grad.addColorStop(1.0, "rgba(18, 24, 14, 0.0)");
+  grad.addColorStop(0.0, "rgba(18, 28, 14, 0.44)");
+  grad.addColorStop(0.55, "rgba(18, 28, 14, 0.2)");
+  grad.addColorStop(1.0, "rgba(18, 28, 14, 0.0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 128, 128);
   const tex = new THREE.CanvasTexture(canvas);
@@ -66,10 +62,10 @@ function createSkyDome(): THREE.Mesh {
     side: THREE.BackSide,
     depthWrite: false,
     uniforms: {
-      topColor: { value: new THREE.Color("#2D6CC4") },
-      midColor: { value: new THREE.Color("#8BC7E8") },
-      horizonColor: { value: new THREE.Color("#F5E7CE") },
-      sunGlowColor: { value: new THREE.Color("#FFF2CE") },
+      topColor: { value: new THREE.Color("#4A90D9") },
+      midColor: { value: new THREE.Color("#A6D6F5") },
+      horizonColor: { value: new THREE.Color("#FCEAD8") },
+      sunGlowColor: { value: new THREE.Color("#FFF4D4") },
       sunDir: { value: new THREE.Vector3(-48, 34, -135).normalize() },
     },
     vertexShader: `
@@ -95,8 +91,8 @@ function createSkyDome(): THREE.Mesh {
         vec3 col = mix(horizonColor, midColor, t1);
         col = mix(col, topColor, t2);
         float sunAmt = max(dot(dir, sunDir), 0.0);
-        col += sunGlowColor * pow(sunAmt, 10.0) * 0.24;
-        col += vec3(1.0, 0.96, 0.86) * pow(sunAmt, 84.0) * 0.42;
+        col += sunGlowColor * pow(sunAmt, 10.0) * 0.22;
+        col += vec3(1.0, 0.96, 0.88) * pow(sunAmt, 84.0) * 0.36;
         gl_FragColor = vec4(col, 1.0);
       }
     `,
@@ -104,7 +100,6 @@ function createSkyDome(): THREE.Mesh {
   return new THREE.Mesh(geo, mat);
 }
 
-/** Paired procedural PBR maps for the terrain meadow (albedo, roughness, bump) */
 function createTerrainPBRMaps() {
   const size = 256;
   const albedoC = document.createElement("canvas");
@@ -117,9 +112,8 @@ function createTerrainPBRMaps() {
   const rCtx = roughC.getContext("2d")!;
   const bCtx = bumpC.getContext("2d")!;
 
-  aCtx.fillStyle = "#E4EBDC";
+  aCtx.fillStyle = "#E9F2E1";
   aCtx.fillRect(0, 0, size, size);
-  // Roughness values kept high (0.82 - 0.96 -> 210..245 grayscale) for matte turf
   rCtx.fillStyle = "rgb(232,232,232)";
   rCtx.fillRect(0, 0, size, size);
   bCtx.fillStyle = "rgb(128,128,128)";
@@ -128,28 +122,27 @@ function createTerrainPBRMaps() {
   for (let i = 0; i < 3200; i++) {
     const x = Math.random() * size;
     const y = Math.random() * size;
-    const len = 2 + Math.random() * 5.5;
-    const ang = -Math.PI / 2 + (Math.random() - 0.5) * 0.95;
-
+    const len = 2 + Math.random() * 5;
+    const ang = -Math.PI / 2 + (Math.random() - 0.5) * 0.9;
     aCtx.strokeStyle =
       i % 4 === 0
-        ? "rgba(255, 248, 214, 0.2)"
+        ? "rgba(255, 250, 224, 0.24)"
         : i % 4 === 1
-        ? "rgba(74, 108, 48, 0.22)"
+        ? "rgba(86, 134, 58, 0.2)"
         : i % 4 === 2
-        ? "rgba(112, 146, 68, 0.18)"
-        : "rgba(104, 88, 62, 0.12)";
+        ? "rgba(126, 174, 82, 0.2)"
+        : "rgba(248, 210, 220, 0.14)";
     aCtx.lineWidth = 1;
     aCtx.beginPath();
     aCtx.moveTo(x, y);
     aCtx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
     aCtx.stroke();
 
-    const rv = 212 + Math.floor(Math.random() * 34);
+    const rv = 216 + Math.floor(Math.random() * 30);
     rCtx.fillStyle = `rgb(${rv},${rv},${rv})`;
     rCtx.fillRect(x, y, 2, 2);
 
-    const bv = 100 + Math.floor(Math.random() * 58);
+    const bv = 104 + Math.floor(Math.random() * 48);
     bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
     bCtx.fillRect(x, y, 2, 3);
   }
@@ -170,7 +163,6 @@ function createTerrainPBRMaps() {
   };
 }
 
-/** Procedural bark PBR maps (albedo + bump + roughness) */
 function createBarkPBRMaps() {
   const size = 128;
   const aC = document.createElement("canvas");
@@ -183,21 +175,21 @@ function createBarkPBRMaps() {
   const bCtx = bC.getContext("2d")!;
   const rCtx = rC.getContext("2d")!;
 
-  aCtx.fillStyle = "#684B36";
+  aCtx.fillStyle = "#6F503B";
   aCtx.fillRect(0, 0, size, size);
   bCtx.fillStyle = "rgb(128,128,128)";
   bCtx.fillRect(0, 0, size, size);
   rCtx.fillStyle = "rgb(236,236,236)";
   rCtx.fillRect(0, 0, size, size);
 
-  for (let i = 0; i < 220; i++) {
+  for (let i = 0; i < 200; i++) {
     const x = Math.random() * size;
     const y = Math.random() * size;
     const w = 1.5 + Math.random() * 2.5;
     const h = 14 + Math.random() * 44;
-    aCtx.fillStyle = i % 2 === 0 ? "rgba(50,32,20,0.48)" : "rgba(138,108,82,0.28)";
+    aCtx.fillStyle = i % 2 === 0 ? "rgba(54,34,22,0.42)" : "rgba(148,116,88,0.28)";
     aCtx.fillRect(x, y, w, h);
-    const bv = i % 2 === 0 ? 78 : 178;
+    const bv = i % 2 === 0 ? 82 : 174;
     bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
     bCtx.fillRect(x, y, w, h);
   }
@@ -224,10 +216,10 @@ function createTerrainMesh(pbr: ReturnType<typeof createTerrainPBRMaps>): THREE.
 
   const pos = geo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
-  const cShadow = new THREE.Color("#4C6E3B");
-  const cMid = new THREE.Color("#688D48");
-  const cLush = new THREE.Color("#7EA14E");
-  const cSun = new THREE.Color("#A2B862");
+  const cShadow = new THREE.Color("#52803E");
+  const cMid = new THREE.Color("#6DA04C");
+  const cLush = new THREE.Color("#86B858");
+  const cSun = new THREE.Color("#ACCC68");
   const temp = new THREE.Color();
 
   for (let i = 0; i < pos.count; i++) {
@@ -237,9 +229,9 @@ function createTerrainMesh(pbr: ReturnType<typeof createTerrainPBRMaps>): THREE.
     const y = getTerrainHeight(x, z);
     pos.setY(i, y);
 
-    const n = THREE.MathUtils.clamp((y + 1.6) / 6.8, 0, 1);
+    const n = THREE.MathUtils.clamp((y + 1.5) / 6.6, 0, 1);
     const patch = (Math.sin(x * 0.12) * Math.cos(z * 0.12) + 1) * 0.5;
-    const mixVal = THREE.MathUtils.clamp(n * 0.72 + patch * 0.28, 0, 1);
+    const mixVal = THREE.MathUtils.clamp(n * 0.7 + patch * 0.3, 0, 1);
 
     if (mixVal < 0.35) temp.lerpColors(cShadow, cMid, mixVal / 0.35);
     else if (mixVal < 0.72) temp.lerpColors(cMid, cLush, (mixVal - 0.35) / 0.37);
@@ -258,8 +250,8 @@ function createTerrainMesh(pbr: ReturnType<typeof createTerrainPBRMaps>): THREE.
     map: pbr.map,
     roughnessMap: pbr.roughnessMap,
     bumpMap: pbr.bumpMap,
-    bumpScale: 0.04,
-    roughness: 1.0, // Multiplied by roughnessMap (0.82-0.96 matte turf)
+    bumpScale: 0.03,
+    roughness: 1.0,
     metalness: 0.0,
   });
 
@@ -270,7 +262,7 @@ function createTerrainMesh(pbr: ReturnType<typeof createTerrainPBRMaps>): THREE.
 
 function createTrailRibbon(curve: THREE.CatmullRomCurve3): { mesh: THREE.Mesh; textures: THREE.CanvasTexture[] } {
   const divisions = 220;
-  const halfWidth = 1.72;
+  const halfWidth = 1.68;
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
@@ -306,52 +298,38 @@ function createTrailRibbon(curve: THREE.CatmullRomCurve3): { mesh: THREE.Mesh; t
 
   const aC = document.createElement("canvas");
   const rC = document.createElement("canvas");
-  const bC = document.createElement("canvas");
-  aC.width = rC.width = bC.width = 256;
-  aC.height = rC.height = bC.height = 256;
+  aC.width = rC.width = 256;
+  aC.height = rC.height = 256;
 
   const ctx = aC.getContext("2d")!;
   const rCtx = rC.getContext("2d")!;
-  const bCtx = bC.getContext("2d")!;
-
   ctx.clearRect(0, 0, 256, 256);
-  rCtx.fillStyle = "rgb(232,232,232)";
+  rCtx.fillStyle = "rgb(236,236,236)";
   rCtx.fillRect(0, 0, 256, 256);
-  bCtx.fillStyle = "rgb(128,128,128)";
-  bCtx.fillRect(0, 0, 256, 256);
 
   const grad = ctx.createLinearGradient(0, 0, 256, 0);
-  grad.addColorStop(0.0, "rgba(122, 96, 68, 0.0)");
-  grad.addColorStop(0.14, "rgba(128, 102, 72, 0.88)");
-  grad.addColorStop(0.32, "rgba(176, 146, 110, 1.0)");
-  grad.addColorStop(0.5, "rgba(192, 162, 124, 1.0)");
-  grad.addColorStop(0.68, "rgba(176, 146, 110, 1.0)");
-  grad.addColorStop(0.86, "rgba(128, 102, 72, 0.88)");
-  grad.addColorStop(1.0, "rgba(122, 96, 68, 0.0)");
+  grad.addColorStop(0.0, "rgba(182, 152, 118, 0.0)");
+  grad.addColorStop(0.14, "rgba(196, 168, 134, 0.85)");
+  grad.addColorStop(0.32, "rgba(228, 206, 174, 1.0)");
+  grad.addColorStop(0.5, "rgba(238, 218, 188, 1.0)");
+  grad.addColorStop(0.68, "rgba(228, 206, 174, 1.0)");
+  grad.addColorStop(0.86, "rgba(196, 168, 134, 0.85)");
+  grad.addColorStop(1.0, "rgba(182, 152, 118, 0.0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 256, 256);
 
-  for (let i = 0; i < 850; i++) {
-    const x = 18 + Math.random() * 220;
+  for (let i = 0; i < 420; i++) {
+    const x = 22 + Math.random() * 212;
     const y = Math.random() * 256;
-    const r = 0.7 + Math.random() * 2.2;
-    ctx.fillStyle =
-      i % 3 === 0
-        ? "rgba(232, 218, 192, 0.36)"
-        : i % 3 === 1
-        ? "rgba(104, 78, 52, 0.34)"
-        : "rgba(148, 118, 84, 0.25)";
+    const r = 1.0 + Math.random() * 2.2;
+    if (i < 120 && (x < 68 || x > 188)) {
+      ctx.fillStyle = i % 2 === 0 ? "rgba(255, 184, 202, 0.52)" : "rgba(255, 250, 236, 0.48)";
+    } else {
+      ctx.fillStyle = i % 2 === 0 ? "rgba(250, 240, 222, 0.25)" : "rgba(176, 146, 112, 0.18)";
+    }
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
-
-    const bv = i % 2 === 0 ? 170 : 90;
-    bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
-    bCtx.fillRect(x, y, r * 1.4, r * 1.4);
-
-    const rv = 208 + Math.floor(Math.random() * 38);
-    rCtx.fillStyle = `rgb(${rv},${rv},${rv})`;
-    rCtx.fillRect(x, y, 2, 2);
   }
 
   const setup = (c: HTMLCanvasElement, color: boolean) => {
@@ -364,13 +342,10 @@ function createTrailRibbon(curve: THREE.CatmullRomCurve3): { mesh: THREE.Mesh; t
 
   const map = setup(aC, true);
   const roughnessMap = setup(rC, false);
-  const bumpMap = setup(bC, false);
 
   const mat = new THREE.MeshStandardMaterial({
     map,
     roughnessMap,
-    bumpMap,
-    bumpScale: 0.08,
     transparent: true,
     roughness: 1.0,
     metalness: 0,
@@ -381,10 +356,9 @@ function createTrailRibbon(curve: THREE.CatmullRomCurve3): { mesh: THREE.Mesh; t
 
   const mesh = new THREE.Mesh(geo, mat);
   mesh.receiveShadow = true;
-  return { mesh, textures: [map, roughnessMap, bumpMap] };
+  return { mesh, textures: [map, roughnessMap] };
 }
 
-/** Vertex-displaced organic leaf cluster */
 function createLeafClusterGeometry(radius: number, seed: number): THREE.BufferGeometry {
   const geo = new THREE.IcosahedronGeometry(radius, 2);
   const pos = geo.attributes.position;
@@ -407,7 +381,8 @@ function createOrganicTree(
   scale: number,
   hueShift: number,
   barkPbr: ReturnType<typeof createBarkPBRMaps>,
-  clusterGeos: THREE.BufferGeometry[]
+  clusterGeos: THREE.BufferGeometry[],
+  isBlossomTree: boolean
 ): THREE.Group {
   const group = new THREE.Group();
   const trunkMat = new THREE.MeshStandardMaterial({
@@ -439,8 +414,10 @@ function createOrganicTree(
   branchR.castShadow = true;
   group.add(branchR);
 
-  // Natural grounded foliage palette: darker interior depth -> warm sunlit crown
-  const leafPalette = ["#2F592E", "#427038", "#5E8B45", "#86A856"];
+  const leafPalette = isBlossomTree
+    ? ["#F8BBD0", "#F48FB1", "#FCE4EC", "#FFB6C1"]
+    : ["#386C34", "#4F8940", "#69A54D", "#90BE62"];
+
   const layout = [
     { x: 0.0, y: 3.15, z: 0.0, sx: 1.15, sy: 0.9, sz: 1.08, gi: 0, ci: 0 },
     { x: -1.15, y: 2.75, z: 0.45, sx: 0.92, sy: 0.78, sz: 0.9, gi: 1, ci: 1 },
@@ -455,7 +432,7 @@ function createOrganicTree(
     col.offsetHSL(hueShift, 0.0, 0);
     const mat = new THREE.MeshStandardMaterial({
       color: col,
-      roughness: 0.92,
+      roughness: 0.9,
       metalness: 0.0,
     });
     const mesh = new THREE.Mesh(clusterGeos[p.gi], mat);
@@ -470,19 +447,18 @@ function createOrganicTree(
   return group;
 }
 
-/** Billowing cumulus cloud with warm cream tops & soft lavender-blue undersides */
 function createCloud(scale = 1): THREE.Group {
   const group = new THREE.Group();
   const topMat = new THREE.MeshStandardMaterial({
-    color: "#FAF8F2",
-    emissive: "#EEDEC4",
-    emissiveIntensity: 0.16,
+    color: "#FFFDF9",
+    emissive: "#F2E2CC",
+    emissiveIntensity: 0.18,
     roughness: 1,
     metalness: 0,
   });
   const baseMat = new THREE.MeshStandardMaterial({
-    color: "#D3DEEE",
-    emissive: "#BCCAE0",
+    color: "#DCE6F4",
+    emissive: "#C8D5EC",
     emissiveIntensity: 0.1,
     roughness: 1,
     metalness: 0,
@@ -505,30 +481,25 @@ function createCloud(scale = 1): THREE.Group {
   return group;
 }
 
-/**
- * Dense, low multi-blade turf cluster (4 curved blades per instance, ~0.12-0.22 units tall)
- * so the meadow reads as soft natural grass carpet rather than tall spiky thorns.
- */
 function createTurfClusterGeometry(): THREE.BufferGeometry {
   const positions: number[] = [];
   const colors: number[] = [];
   const normals: number[] = [];
   const indices: number[] = [];
 
-  const rootCol = new THREE.Color("#456534");
-  const tipCol = new THREE.Color("#8DA854");
+  const rootCol = new THREE.Color("#497536");
+  const tipCol = new THREE.Color("#96BA5C");
 
   const blades = [
-    { ox: -0.05, oz: -0.02, h: 0.17, w: 0.032, tiltX: -0.04, tiltZ: 0.05 },
-    { ox: 0.05, oz: 0.03, h: 0.15, w: 0.03, tiltX: 0.05, tiltZ: -0.03 },
-    { ox: -0.01, oz: 0.05, h: 0.2, w: 0.028, tiltX: 0.02, tiltZ: 0.06 },
-    { ox: 0.02, oz: -0.05, h: 0.13, w: 0.028, tiltX: -0.05, tiltZ: -0.04 },
+    { ox: -0.05, oz: -0.02, h: 0.16, w: 0.032, tiltX: -0.04, tiltZ: 0.05 },
+    { ox: 0.05, oz: 0.03, h: 0.14, w: 0.03, tiltX: 0.05, tiltZ: -0.03 },
+    { ox: -0.01, oz: 0.05, h: 0.19, w: 0.028, tiltX: 0.02, tiltZ: 0.06 },
+    { ox: 0.02, oz: -0.05, h: 0.12, w: 0.028, tiltX: -0.05, tiltZ: -0.04 },
   ];
 
   let vOffset = 0;
   for (const b of blades) {
     const midY = b.h * 0.55;
-    // Left root, right root, mid-left, mid-right, tip
     positions.push(
       b.ox - b.w * 0.5, 0, b.oz,
       b.ox + b.w * 0.5, 0, b.oz,
@@ -559,23 +530,21 @@ function createTurfClusterGeometry(): THREE.BufferGeometry {
 }
 
 export function createWorld(scene: THREE.Scene, curve: THREE.CatmullRomCurve3): WorldHandles {
-  // Subtle natural horizon haze (clean clarity on mid-ground & windmill)
-  scene.fog = new THREE.FogExp2("#E6EFF5", 0.0052);
+  // Crisp sunlit clarity so distant windmill and flowerbeds stay vibrant
+  scene.fog = new THREE.FogExp2("#ECF3F7", 0.0036);
   scene.add(createSkyDome());
 
-  // Soft warm late-afternoon sun disc
   const sun = new THREE.Mesh(
     new THREE.SphereGeometry(10.5, 24, 24),
-    new THREE.MeshBasicMaterial({ color: "#FFF2C8" })
+    new THREE.MeshBasicMaterial({ color: "#FFF4CC" })
   );
   sun.position.set(-48, 34, -135);
   scene.add(sun);
 
-  // Balanced realistic lighting rig
-  const hemi = new THREE.HemisphereLight("#B5DCFA", "#3F5B2C", 0.72);
+  const hemi = new THREE.HemisphereLight("#C6E4FF", "#4E7834", 0.8);
   scene.add(hemi);
 
-  const sunLight = new THREE.DirectionalLight("#FFF0D2", 2.15);
+  const sunLight = new THREE.DirectionalLight("#FFF3D6", 2.2);
   sunLight.position.set(-34, 46, 22);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.width = 2048;
@@ -590,11 +559,10 @@ export function createWorld(scene: THREE.Scene, curve: THREE.CatmullRomCurve3): 
   sunLight.shadow.normalBias = 0.03;
   scene.add(sunLight);
 
-  const rimLight = new THREE.DirectionalLight("#F5C48E", 0.45);
+  const rimLight = new THREE.DirectionalLight("#FFC8A0", 0.42);
   rimLight.position.set(28, 18, -72);
   scene.add(rimLight);
 
-  // Terrain & gravel trail with paired procedural PBR maps
   const terrainPbr = createTerrainPBRMaps();
   scene.add(createTerrainMesh(terrainPbr));
   const trail = createTrailRibbon(curve);
@@ -607,68 +575,151 @@ export function createWorld(scene: THREE.Scene, curve: THREE.CatmullRomCurve3): 
     createLeafClusterGeometry(1.02, 7.2),
   ];
 
-  // Organic layered trees framing the meadow
-  const treeCount = 48;
+  const treeCount = 46;
   const aoTex = createContactShadowTexture();
   const aoMat = new THREE.MeshBasicMaterial({
     map: aoTex,
     transparent: true,
     depthWrite: false,
-    opacity: 0.72,
+    opacity: 0.65,
   });
 
   for (let i = 0; i < treeCount; i++) {
     const z = 44 - (i / treeCount) * 145 + Math.sin(i * 12.9) * 3.5;
     const side = i % 2 === 0 ? -1 : 1;
     const trailX = Math.sin(z * 0.055) * 7.5 + Math.cos(z * 0.028) * 3.0;
-    const offset = 8.6 + Math.abs(Math.sin(i * 7.3)) * 22;
+    const offset = 9.0 + Math.abs(Math.sin(i * 7.3)) * 22;
     const x = trailX + side * offset;
     const y = getTerrainHeight(x, z);
     const scale = 0.85 + Math.abs(Math.cos(i * 4.7)) * 0.92;
-    const hueShift = Math.sin(i * 3.1) * 0.02;
-    const tree = createOrganicTree(scale, hueShift, barkPbr, clusterGeos);
+    const hueShift = Math.sin(i * 3.1) * 0.018;
+    const isBlossom = i % 4 === 0;
+    const tree = createOrganicTree(scale, hueShift, barkPbr, clusterGeos, isBlossom);
     tree.position.set(x, y - 0.16, z);
     tree.rotation.y = i * 1.15;
     scene.add(tree);
 
-    // Soft tree-base AO contact shadow disc
-    const ao = new THREE.Mesh(new THREE.PlaneGeometry(3.8 * scale, 3.8 * scale), aoMat);
+    const ao = new THREE.Mesh(new THREE.PlaneGeometry(3.6 * scale, 3.6 * scale), aoMat);
     ao.rotation.x = -Math.PI / 2;
     ao.position.set(x, y + 0.03, z);
     scene.add(ao);
   }
 
-  // Roadside natural pebbles & rocks
-  const rockCount = 120;
-  const rockGeo = new THREE.DodecahedronGeometry(0.2, 0);
-  const rockMat = new THREE.MeshStandardMaterial({
-    color: "#8E877D",
-    roughness: 0.94,
-    metalness: 0.02,
-  });
-  const rocks = new THREE.InstancedMesh(rockGeo, rockMat, rockCount);
-  const dummy = new THREE.Object3D();
-  for (let i = 0; i < rockCount; i++) {
-    const t = Math.abs(Math.sin(i * 23.17));
-    const p = curve.getPoint(t);
-    const side = i % 2 === 0 ? -1 : 1;
-    const dist = 1.72 + Math.abs(Math.cos(i * 13.7)) * 2.1;
-    const rx = p.x + side * dist;
-    const rz = p.z + Math.sin(i * 6.4) * 1.2;
-    const ry = getTerrainHeight(rx, rz) + 0.035;
-    dummy.position.set(rx, ry, rz);
-    dummy.rotation.set(i * 0.7, i * 1.3, 0);
-    dummy.scale.set(0.65 + (i % 4) * 0.22, 0.42 + (i % 3) * 0.14, 0.6 + (i % 3) * 0.22);
-    dummy.updateMatrix();
-    rocks.setMatrixAt(i, dummy.matrix);
-  }
-  rocks.instanceMatrix.needsUpdate = true;
-  rocks.receiveShadow = true;
-  scene.add(rocks);
-
-  // Dense, low multi-blade turf clusters carpet (zero tall thorns!)
+  // ---------------- ALPHA-TESTED MULTI-PETAL FLOWER GARDEN ----------------
   const isSmallScreen = typeof window !== "undefined" && window.innerWidth < 768;
-  const grassCount = isSmallScreen ? 3200 : 8500;
+  const dummy = new THREE.Object3D();
+
+  // Procedural alpha-tested 7-petal blossom texture (white petals tinted by instanceColor + warm yellow center)
+  const makeBlossomTexture = (petalCount: number): THREE.CanvasTexture => {
+    const c = document.createElement("canvas");
+    c.width = 128;
+    c.height = 128;
+    const ctx = c.getContext("2d")!;
+    ctx.clearRect(0, 0, 128, 128);
+    ctx.save();
+    ctx.translate(64, 64);
+    for (let p = 0; p < petalCount; p++) {
+      ctx.save();
+      ctx.rotate((p / petalCount) * Math.PI * 2);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.ellipse(0, -34, 15, 28, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    // Warm golden stamen center
+    const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, 18);
+    grad.addColorStop(0, "#F59E0B");
+    grad.addColorStop(0.7, "#FDE047");
+    grad.addColorStop(1, "#FEF08A");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+
+  // Procedural alpha-tested lavender/lupine sprig card (slender green stem + clustered florets)
+  const makeLavenderSprigTexture = (): THREE.CanvasTexture => {
+    const c = document.createElement("canvas");
+    c.width = 96;
+    c.height = 160;
+    const ctx = c.getContext("2d")!;
+    ctx.clearRect(0, 0, 96, 160);
+    // Slender stem + basal leaves
+    ctx.strokeStyle = "#3F7035";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(48, 156);
+    ctx.quadraticCurveTo(46, 100, 48, 28);
+    ctx.stroke();
+    ctx.fillStyle = "#4D8240";
+    ctx.beginPath();
+    ctx.ellipse(34, 134, 6, 22, -0.5, 0, Math.PI * 2);
+    ctx.ellipse(62, 132, 6, 22, 0.5, 0, Math.PI * 2);
+    ctx.fill();
+    // Soft clustered florets tapering upward
+    const floretRows = [
+      { y: 92, spread: 16, n: 4, r: 8 },
+      { y: 74, spread: 15, n: 4, r: 8 },
+      { y: 56, spread: 12, n: 3, r: 7.5 },
+      { y: 38, spread: 9, n: 3, r: 7 },
+      { y: 22, spread: 4, n: 2, r: 6 },
+    ];
+    for (const row of floretRows) {
+      for (let k = 0; k < row.n; k++) {
+        const fx = 48 + (row.n === 1 ? 0 : ((k / (row.n - 1)) - 0.5) * 2 * row.spread);
+        const fy = row.y + (k % 2 === 0 ? -3 : 3);
+        ctx.fillStyle = k % 2 === 0 ? "#E9D5FF" : "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(fx, fy, row.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+
+  // Crossed quad geometry helper so alpha-tested flower sprites look 3D from every angle
+  const createCrossedQuad = (w: number, h: number, yOffset: number): THREE.BufferGeometry => {
+    const positions: number[] = [];
+    const uvs: number[] = [];
+    const normals: number[] = [];
+    const indices: number[] = [];
+    const hw = w * 0.5;
+    for (let k = 0; k < 2; k++) {
+      const ang = (k * Math.PI) / 2;
+      const ca = Math.cos(ang);
+      const sa = Math.sin(ang);
+      const base = k * 4;
+      positions.push(
+        -hw * ca, yOffset, -hw * sa,
+        hw * ca, yOffset, hw * sa,
+        hw * ca, yOffset + h, hw * sa,
+        -hw * ca, yOffset + h, -hw * sa
+      );
+      uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
+      for (let n = 0; n < 4; n++) normals.push(0, 1, 0);
+      indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+    g.setIndex(indices);
+    return g;
+  };
+
+  const daisyTex = makeBlossomTexture(8);
+  const roseTex = makeBlossomTexture(6);
+  const lavenderTex = makeLavenderSprigTexture();
+
+  // 1. Soft green low garden turf
+  const grassCount = isSmallScreen ? 2000 : 4800;
   const grassGeo = createTurfClusterGeometry();
   const grassMat = new THREE.MeshStandardMaterial({
     vertexColors: true,
@@ -682,8 +733,7 @@ export function createWorld(scene: THREE.Scene, curve: THREE.CatmullRomCurve3): 
     const t = Math.abs(Math.sin(i * 17.89 + 0.3));
     const p = curve.getPoint(t);
     const side = i % 2 === 0 ? -1 : 1;
-    // Keep strictly outside road centerline & edges
-    const dist = 1.98 + Math.pow(Math.abs(Math.cos(i * 31.17)), 1.05) * 16.5;
+    const dist = 1.85 + Math.pow(Math.abs(Math.cos(i * 31.17)), 1.05) * 16.5;
     const gx = p.x + side * dist + Math.sin(i * 9.7) * 0.85;
     const gz = p.z + Math.cos(i * 7.13) * 2.8;
     const gy = getTerrainHeight(gx, gz);
@@ -693,7 +743,7 @@ export function createWorld(scene: THREE.Scene, curve: THREE.CatmullRomCurve3): 
     dummy.scale.set(s * 1.15, s * 0.85, s * 1.15);
     dummy.updateMatrix();
     grass.setMatrixAt(i, dummy.matrix);
-    gColor.setHSL(0.24 + Math.sin(i * 0.7) * 0.025, 0.36, 0.44 + Math.cos(i * 1.3) * 0.06);
+    gColor.setHSL(0.24 + Math.sin(i * 0.7) * 0.025, 0.42, 0.46 + Math.cos(i * 1.3) * 0.06);
     grass.setColorAt(i, gColor);
   }
   grass.instanceMatrix.needsUpdate = true;
@@ -701,62 +751,161 @@ export function createWorld(scene: THREE.Scene, curve: THREE.CatmullRomCurve3): 
   grass.receiveShadow = true;
   scene.add(grass);
 
-  // Delicate scattered low wildflowers
-  const flowerCount = isSmallScreen ? 240 : 480;
-  const flowerGeo = new THREE.CylinderGeometry(0.11, 0.035, 0.055, 6);
-  const flowerMat = new THREE.MeshStandardMaterial({ roughness: 0.78 });
-  const wildflowers = new THREE.InstancedMesh(flowerGeo, flowerMat, flowerCount);
-  const palette = [
-    new THREE.Color("#FBF8EE"), // White daisy
-    new THREE.Color("#F4CE65"), // Soft buttercup
-    new THREE.Color("#F2BAC8"), // Muted pastel pink
-    new THREE.Color("#CCC0EC"), // Soft lavender
-    new THREE.Color("#EE9B4A"), // Warm marigold
-  ];
-  for (let i = 0; i < flowerCount; i++) {
-    const t = Math.abs(Math.sin(i * 19.31));
-    const p = curve.getPoint(t);
-    const side = i % 2 === 0 ? -1 : 1;
-    const dist = 2.05 + Math.abs(Math.cos(i * 11.73)) * 9.2;
-    const fx = p.x + side * dist;
-    const fz = p.z + Math.sin(i * 5.2) * 1.8;
-    const fy = getTerrainHeight(fx, fz) + 0.16 + Math.abs(Math.sin(i * 2.7)) * 0.08;
+  // 2. Compact Darker-Emerald Leafy Bush Mounds anchoring flowerbeds naturally
+  const shrubCount = isSmallScreen ? 450 : 1150;
+  const shrubGeo = new THREE.SphereGeometry(0.19, 9, 7);
+  shrubGeo.scale(1.3, 0.56, 1.25);
+  const shrubMat = new THREE.MeshStandardMaterial({ roughness: 0.94, metalness: 0.0 });
+  const shrubs = new THREE.InstancedMesh(shrubGeo, shrubMat, shrubCount);
+  const shrubPalette = [new THREE.Color("#2D5A27"), new THREE.Color("#3D6E34"), new THREE.Color("#4F8240")];
+  for (let i = 0; i < shrubCount; i++) {
+    const bedIndex = i % 10;
+    const bedT = 0.04 + bedIndex * 0.095 + Math.cos(i * 1.7) * 0.032;
+    const p = curve.getPoint(THREE.MathUtils.clamp(bedT, 0.02, 0.96));
+    const side = bedIndex % 2 === 0 ? -1 : 1;
+    const dist = 2.15 + Math.abs(Math.cos(i * 13.19)) * 4.8;
+    const fx = p.x + side * dist + Math.sin(i * 3.1) * 0.6;
+    const fz = p.z + Math.cos(i * 6.9) * 0.95;
+    const fy = getTerrainHeight(fx, fz) + 0.03;
     dummy.position.set(fx, fy, fz);
-    dummy.rotation.set(Math.sin(i) * 0.2, i * 1.9, Math.cos(i) * 0.2);
-    const s = 0.7 + Math.abs(Math.sin(i * 3.3)) * 0.65;
+    dummy.rotation.set(0, i * 2.1, 0);
+    const s = 0.78 + Math.abs(Math.sin(i * 2.9)) * 0.72;
+    dummy.scale.set(s, s * 0.75, s);
+    dummy.updateMatrix();
+    shrubs.setMatrixAt(i, dummy.matrix);
+    shrubs.setColorAt(i, shrubPalette[i % shrubPalette.length]);
+  }
+  shrubs.instanceMatrix.needsUpdate = true;
+  if (shrubs.instanceColor) shrubs.instanceColor.needsUpdate = true;
+  shrubs.receiveShadow = true;
+  scene.add(shrubs);
+
+  // 3. Alpha-Tested Crossed Lavender/Lupine Sprig Clusters tucked inside leafy mounds
+  const lavCount = isSmallScreen ? 650 : 1550;
+  const lavGeo = createCrossedQuad(0.28, 0.5, 0.0);
+  const lavMat = new THREE.MeshBasicMaterial({
+    map: lavenderTex,
+    alphaTest: 0.45,
+    side: THREE.DoubleSide,
+  });
+  const lavender = new THREE.InstancedMesh(lavGeo, lavMat, lavCount);
+  const lavPalette = [new THREE.Color("#A882E3"), new THREE.Color("#C09BE8"), new THREE.Color("#8E65C7")];
+  for (let i = 0; i < lavCount; i++) {
+    const bedIndex = i % 10;
+    const bedT = 0.04 + bedIndex * 0.095 + Math.sin(i * 1.9) * 0.028;
+    const p = curve.getPoint(THREE.MathUtils.clamp(bedT, 0.02, 0.96));
+    const side = bedIndex % 2 === 0 ? -1 : 1;
+    const dist = 2.2 + Math.abs(Math.cos(i * 7.31)) * 4.5;
+    const fx = p.x + side * dist + Math.sin(i * 3.9) * 0.65;
+    const fz = p.z + Math.cos(i * 5.7) * 0.85;
+    const fy = getTerrainHeight(fx, fz);
+    dummy.position.set(fx, fy - 0.02, fz);
+    dummy.rotation.set(Math.sin(i) * 0.08, i * 1.7, Math.cos(i) * 0.08);
+    const s = 0.78 + Math.abs(Math.sin(i * 4.1)) * 0.58;
+    dummy.scale.set(s, s, s);
+    dummy.updateMatrix();
+    lavender.setMatrixAt(i, dummy.matrix);
+    lavender.setColorAt(i, lavPalette[i % lavPalette.length]);
+  }
+  lavender.instanceMatrix.needsUpdate = true;
+  if (lavender.instanceColor) lavender.instanceColor.needsUpdate = true;
+  scene.add(lavender);
+
+  // 4. Multi-Petal Blush Pink & Rose Blossoms (alpha-tested crossed quads + angled faces)
+  const roseCount = isSmallScreen ? 750 : 1850;
+  const roseGeo = createCrossedQuad(0.28, 0.28, 0.08);
+  const roseMat = new THREE.MeshBasicMaterial({
+    map: roseTex,
+    alphaTest: 0.45,
+    side: THREE.DoubleSide,
+  });
+  const roses = new THREE.InstancedMesh(roseGeo, roseMat, roseCount);
+  const rosePalette = [new THREE.Color("#FF99B0"), new THREE.Color("#FFB8C8"), new THREE.Color("#FFD8E2"), new THREE.Color("#FFF2F5")];
+  for (let i = 0; i < roseCount; i++) {
+    const bedIndex = i % 10;
+    const bedT = 0.06 + bedIndex * 0.092 + Math.cos(i * 2.3) * 0.03;
+    const p = curve.getPoint(THREE.MathUtils.clamp(bedT, 0.02, 0.96));
+    const side = bedIndex % 2 === 0 ? 1 : -1;
+    const dist = 2.0 + Math.abs(Math.cos(i * 9.83)) * 5.0;
+    const fx = p.x + side * dist + Math.cos(i * 4.7) * 0.6;
+    const fz = p.z + Math.sin(i * 6.3) * 0.9;
+    const fy = getTerrainHeight(fx, fz);
+    dummy.position.set(fx, fy - 0.01, fz);
+    dummy.rotation.set(-0.28 + Math.sin(i) * 0.16, i * 1.3, Math.cos(i) * 0.14);
+    const s = 0.72 + Math.abs(Math.sin(i * 3.1)) * 0.56;
+    dummy.scale.set(s, s, s);
+    dummy.updateMatrix();
+    roses.setMatrixAt(i, dummy.matrix);
+    roses.setColorAt(i, rosePalette[i % rosePalette.length]);
+  }
+  roses.instanceMatrix.needsUpdate = true;
+  if (roses.instanceColor) roses.instanceColor.needsUpdate = true;
+  scene.add(roses);
+
+  // 5. Delicate White Daisies & Buttercups (alpha-tested 8-petal blossoms)
+  const daisyCount = isSmallScreen ? 900 : 2200;
+  const daisyGeo = new THREE.PlaneGeometry(0.24, 0.24);
+  daisyGeo.rotateX(-Math.PI / 2.6);
+  daisyGeo.translate(0, 0.14, 0);
+  const daisyMat = new THREE.MeshBasicMaterial({
+    map: daisyTex,
+    alphaTest: 0.45,
+    side: THREE.DoubleSide,
+  });
+  const wildflowers = new THREE.InstancedMesh(daisyGeo, daisyMat, daisyCount);
+  const daisyPalette = [new THREE.Color("#FFFFFF"), new THREE.Color("#FFFBEB"), new THREE.Color("#FFE599")];
+  for (let i = 0; i < daisyCount; i++) {
+    const bedIndex = i % 12;
+    const bedT = 0.02 + bedIndex * 0.08 + Math.sin(i * 3.1) * 0.028;
+    const p = curve.getPoint(THREE.MathUtils.clamp(bedT, 0.02, 0.96));
+    const side = i % 2 === 0 ? -1 : 1;
+    const dist = 1.9 + Math.abs(Math.cos(i * 11.73)) * 6.2;
+    const fx = p.x + side * dist + Math.sin(i * 5.2) * 0.65;
+    const fz = p.z + Math.cos(i * 4.4) * 1.1;
+    const fy = getTerrainHeight(fx, fz);
+    dummy.position.set(fx, fy, fz);
+    dummy.rotation.set(Math.sin(i) * 0.16, i * 1.9, Math.cos(i) * 0.16);
+    const s = 0.72 + Math.abs(Math.sin(i * 3.3)) * 0.52;
     dummy.scale.set(s, s, s);
     dummy.updateMatrix();
     wildflowers.setMatrixAt(i, dummy.matrix);
-    wildflowers.setColorAt(i, palette[i % palette.length]);
+    wildflowers.setColorAt(i, daisyPalette[i % daisyPalette.length]);
   }
   wildflowers.instanceMatrix.needsUpdate = true;
   if (wildflowers.instanceColor) wildflowers.instanceColor.needsUpdate = true;
   scene.add(wildflowers);
 
-  // Subtle golden pollen particles
-  const pollenCount = isSmallScreen ? 80 : 180;
+  // Drifting soft pink & cream garden petals
+  const pollenCount = isSmallScreen ? 120 : 240;
   const pollenPositions = new Float32Array(pollenCount * 3);
+  const pollenColors = new Float32Array(pollenCount * 3);
+  const pPink = new THREE.Color("#FFC2D4");
+  const pCream = new THREE.Color("#FFF6DC");
   for (let i = 0; i < pollenCount; i++) {
-    const px = Math.sin(i * 12.9898) * 30;
+    const px = Math.sin(i * 12.9898) * 32;
     const pz = 34 - (i / pollenCount) * 120;
-    const py = getTerrainHeight(px, pz) + 0.9 + Math.abs(Math.cos(i * 7.13)) * 5.5;
+    const py = getTerrainHeight(px, pz) + 0.7 + Math.abs(Math.cos(i * 7.13)) * 5.8;
     pollenPositions[i * 3] = px;
     pollenPositions[i * 3 + 1] = py;
     pollenPositions[i * 3 + 2] = pz;
+    const c = i % 2 === 0 ? pPink : pCream;
+    pollenColors[i * 3] = c.r;
+    pollenColors[i * 3 + 1] = c.g;
+    pollenColors[i * 3 + 2] = c.b;
   }
   const pollenGeo = new THREE.BufferGeometry();
   pollenGeo.setAttribute("position", new THREE.BufferAttribute(pollenPositions, 3));
+  pollenGeo.setAttribute("color", new THREE.BufferAttribute(pollenColors, 3));
   const pollenMat = new THREE.PointsMaterial({
-    color: "#FFF4CC",
-    size: 0.17,
+    vertexColors: true,
+    size: 0.2,
     transparent: true,
-    opacity: 0.65,
+    opacity: 0.82,
     depthWrite: false,
   });
   const pollen = new THREE.Points(pollenGeo, pollenMat);
   scene.add(pollen);
 
-  // Soft drifting clouds
   const clouds: THREE.Group[] = [];
   const cloudSpots = [
     [-36, 24, -40, 1.4],
@@ -785,10 +934,12 @@ export function createWorld(scene: THREE.Scene, curve: THREE.CatmullRomCurve3): 
         const c = clouds[i];
         c.position.x = c.userData.baseX + Math.sin(time * 0.08 * c.userData.speed + i) * 6;
       }
-      grass.rotation.z = Math.sin(time * 0.95) * 0.0028;
-      wildflowers.rotation.z = Math.sin(time * 0.95 + 0.4) * 0.0035;
-      pollen.position.x = Math.sin(time * 0.35) * 1.2;
-      pollen.position.y = Math.cos(time * 0.28) * 0.45;
+      grass.rotation.z = Math.sin(time * 0.95) * 0.0032;
+      lavender.rotation.z = Math.sin(time * 0.95 + 0.3) * 0.0055;
+      roses.rotation.z = Math.sin(time * 0.9 + 0.6) * 0.0028;
+      wildflowers.rotation.z = Math.sin(time * 1.0 + 0.4) * 0.0035;
+      pollen.position.x = Math.sin(time * 0.35) * 1.6;
+      pollen.position.y = Math.cos(time * 0.28) * 0.48;
     },
     dispose() {
       terrainPbr.map.dispose();
@@ -799,6 +950,9 @@ export function createWorld(scene: THREE.Scene, curve: THREE.CatmullRomCurve3): 
       barkPbr.roughnessMap.dispose();
       trail.textures.forEach((t) => t.dispose());
       aoTex.dispose();
+      daisyTex.dispose();
+      roseTex.dispose();
+      lavenderTex.dispose();
       pollenGeo.dispose();
       pollenMat.dispose();
     },
