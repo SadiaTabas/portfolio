@@ -3,6 +3,10 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
 import * as THREE from "three";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import {
   Play,
   Pause,
@@ -209,18 +213,47 @@ export default function MeadowPortfolio3D() {
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const isMobile = width < 768;
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 0.98;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const isMobile = width < 768;
     const camera = new THREE.PerspectiveCamera(isMobile ? 62 : 50, width / height, 0.2, 420);
+
+    // Lightweight procedural PMREM environment map for realistic metallic/glass reflections
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color("#C9E0F2");
+    const envGround = new THREE.Mesh(
+      new THREE.PlaneGeometry(40, 40),
+      new THREE.MeshBasicMaterial({ color: "#68824B" })
+    );
+    envGround.rotation.x = -Math.PI / 2;
+    envGround.position.y = -4;
+    envScene.add(envGround);
+    const envRT = pmrem.fromScene(envScene, 0.04);
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.42;
+
+    // Very subtle Bloom post-processing (desktop & motion-enabled only — zero blowout)
+    let composer: EffectComposer | null = null;
+    if (!isMobile && !prefersReducedMotion) {
+      composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      composer.addPass(
+        new UnrealBloomPass(new THREE.Vector2(width, height), 0.1, 0.35, 0.97)
+      );
+      composer.addPass(new OutputPass());
+    }
 
     const curve = createTrailCurve();
     const world = createWorld(scene, curve);
@@ -290,6 +323,7 @@ export default function MeadowPortfolio3D() {
       camera.fov = w < 768 ? 62 : 50;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      if (composer) composer.setSize(w, h);
     };
     window.addEventListener("resize", onResize);
 
@@ -434,7 +468,8 @@ export default function MeadowPortfolio3D() {
       cyclist.update(elapsed, speedFactor, turnLean);
       world.update(elapsed);
       landmarks.update(elapsed);
-      renderer.render(scene, camera);
+      if (composer) composer.render();
+      else renderer.render(scene, camera);
 
       if (elapsed - lastUiUpdate > 0.1) {
         lastUiUpdate = elapsed;
@@ -455,6 +490,10 @@ export default function MeadowPortfolio3D() {
       window.removeEventListener("resize", onResize);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
+      if (composer) composer.dispose();
+      envRT.dispose();
+      pmrem.dispose();
+      world.dispose();
       renderer.dispose();
     };
   }, []);
@@ -495,6 +534,15 @@ export default function MeadowPortfolio3D() {
         ref={containerRef}
         className="fixed inset-0 w-full h-full z-0"
         aria-label="Interactive 3D sunlit meadow portfolio scene"
+      />
+      {/* Soft non-blocking Ghibli storybook vignette */}
+      <div
+        className="fixed inset-0 pointer-events-none z-[1]"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, transparent 58%, rgba(23, 23, 23, 0.22) 100%)",
+        }}
+        aria-hidden="true"
       />
 
       {/* Minimal Top Quick-Jump Navbar (Desktop >= 1024px shows inline links; Mobile/Tablet < 1024px uses clean Drawer) */}

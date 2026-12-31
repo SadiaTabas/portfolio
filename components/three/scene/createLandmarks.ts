@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { getTerrainHeight } from "@/components/three/scene/createWorld";
+import { getTerrainHeight, createContactShadowTexture } from "@/components/three/scene/createWorld";
 
 export interface PedestalHit {
   mesh: THREE.Object3D;
@@ -13,21 +13,33 @@ export interface LandmarksHandles {
 
 function makeBadgeTexture(label: string, accent = "#FF8500"): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = 256;
+  canvas.width = 280;
   canvas.height = 96;
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#171717";
+  ctx.fillStyle = "rgba(15, 23, 42, 0.56)";
   ctx.beginPath();
-  ctx.roundRect(6, 6, 244, 84, 24);
+  ctx.roundRect(10, 10, 260, 76, 38);
   ctx.fill();
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 6;
+  const sheen = ctx.createLinearGradient(0, 10, 0, 86);
+  sheen.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+  sheen.addColorStop(0.55, "rgba(255, 255, 255, 0.04)");
+  sheen.addColorStop(1, "rgba(255, 255, 255, 0.0)");
+  ctx.fillStyle = sheen;
+  ctx.beginPath();
+  ctx.roundRect(10, 10, 260, 76, 38);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+  ctx.lineWidth = 3;
   ctx.stroke();
-  ctx.fillStyle = "#FFFDF9";
-  ctx.font = "bold 36px system-ui, sans-serif";
+  ctx.fillStyle = accent;
+  ctx.beginPath();
+  ctx.arc(44, 48, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "700 32px system-ui, -apple-system, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(label, 128, 50);
+  ctx.fillText(label, 152, 49);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
@@ -38,15 +50,29 @@ export function createLandmarks(
   curve: THREE.CatmullRomCurve3,
   featuredProjects: { id: string; title: string; image?: string }[]
 ): LandmarksHandles {
-  const matWood = new THREE.MeshStandardMaterial({ color: "#8E5E3E", roughness: 0.9 });
-  const matCream = new THREE.MeshStandardMaterial({ color: "#F6EFE6", roughness: 0.8 });
-  const matCharcoal = new THREE.MeshStandardMaterial({ color: "#1E1E22", roughness: 0.6 });
+  const matWood = new THREE.MeshStandardMaterial({ color: "#7B5237", roughness: 0.92 });
+  const matCream = new THREE.MeshStandardMaterial({ color: "#F2ECE2", roughness: 0.88 });
+  const matCharcoal = new THREE.MeshStandardMaterial({ color: "#202026", roughness: 0.62 });
   const matOrange = new THREE.MeshStandardMaterial({
-    color: "#FF8500",
+    color: "#E87A14",
     emissive: "#FF8500",
-    emissiveIntensity: 0.25,
-    roughness: 0.45,
+    emissiveIntensity: 0.16,
+    roughness: 0.5,
   });
+
+  const aoTex = createContactShadowTexture();
+  const aoMat = new THREE.MeshBasicMaterial({
+    map: aoTex,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.68,
+  });
+  const addAo = (parent: THREE.Object3D, x: number, z: number, size: number) => {
+    const disc = new THREE.Mesh(new THREE.PlaneGeometry(size, size), aoMat);
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.set(x, 0.03, z);
+    parent.add(disc);
+  };
 
   // Helper to place cleanly beside the trail
   function atTrail(t: number, lateralOffset: number) {
@@ -76,6 +102,8 @@ export function createLandmarks(
     rightPost.position.set(2.6, 2.2, 0);
     rightPost.castShadow = true;
     arch.add(rightPost);
+    addAo(arch, -2.6, 0, 1.8);
+    addAo(arch, 2.6, 0, 1.8);
 
     const beam = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.22, 10, 28, Math.PI), matOrange);
     beam.position.set(0, 4.0, 0);
@@ -231,6 +259,7 @@ export function createLandmarks(
   tower.castShadow = true;
   tower.receiveShadow = true;
   windmill.add(tower);
+  addAo(windmill, 0, 0, 5.6);
 
   const roof = new THREE.Mesh(new THREE.ConeGeometry(1.45, 1.9, 10), matOrange);
   roof.position.y = 6.65;
