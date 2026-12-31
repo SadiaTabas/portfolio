@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
 import * as THREE from "three";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import {
   Play,
   Pause,
@@ -18,6 +17,10 @@ import {
   Globe,
   CheckCircle2,
   ChevronDown,
+  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
 } from "lucide-react";
 import { createWorld, createTrailCurve, getTerrainHeight } from "@/components/three/scene/createWorld";
 import { createCyclist } from "@/components/three/scene/createCyclist";
@@ -30,14 +33,15 @@ import ContactForm from "@/components/contact/ContactForm";
 const WAYPOINTS = [
   { id: "hero", label: "Home", t: 0.0 },
   { id: "about", label: "About", t: 0.25 },
-  { id: "projects", label: "Projects", t: 0.50 },
+  { id: "projects", label: "Projects", t: 0.5 },
   { id: "skills", label: "Skills", t: 0.74 },
   { id: "contact", label: "Contact", t: 0.96 },
 ] as const;
 
+type InputKey = "forward" | "backward" | "left" | "right";
+
 export default function MeadowPortfolio3D() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
 
   const [webglError, setWebglError] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -46,12 +50,25 @@ export default function MeadowPortfolio3D() {
   const [freeExplore, setFreeExplore] = useState(false);
   const [modalProject, setModalProject] = useState<Project | null>(null);
 
-  // Shared refs read inside the animation loop without causing React re-renders
+  // Shared animation-loop refs (avoid React re-renders per frame)
   const targetTRef = useRef(0);
   const currentTRef = useRef(0);
   const isTouringRef = useRef(false);
   const freeExploreRef = useRef(false);
-  const controlsRef = useRef<OrbitControls | null>(null);
+  const explorePosRef = useRef(new THREE.Vector3(0, 0, 34));
+  const exploreYawRef = useRef(0);
+  const exploreSpeedRef = useRef(0);
+  const inputsRef = useRef<Record<InputKey, boolean>>({
+    forward: false,
+    backward: false,
+    left: false,
+    right: false,
+  });
+
+  const resetInputs = useCallback(() => {
+    inputsRef.current = { forward: false, backward: false, left: false, right: false };
+    exploreSpeedRef.current = 0;
+  }, []);
 
   useEffect(() => {
     isTouringRef.current = isTouring;
@@ -59,34 +76,96 @@ export default function MeadowPortfolio3D() {
 
   useEffect(() => {
     freeExploreRef.current = freeExplore;
-    if (controlsRef.current) {
-      controlsRef.current.enabled = freeExplore;
-    }
-  }, [freeExplore]);
+    if (!freeExplore) resetInputs();
+  }, [freeExplore, resetInputs]);
 
-  // Smooth jump to any trail waypoint
-  const jumpTo = useCallback((t: number) => {
+  // Smooth jump to any waypoint
+  const jumpTo = useCallback(
+    (t: number) => {
+      setIsTouring(false);
+      setFreeExplore(false);
+      resetInputs();
+      const clamped = THREE.MathUtils.clamp(t, 0, 1);
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (maxScroll > 0) {
+        window.scrollTo({ top: clamped * maxScroll, behavior: "smooth" });
+      }
+      targetTRef.current = clamped;
+    },
+    [resetInputs]
+  );
+
+  const toggleFreeExplore = useCallback(() => {
     setIsTouring(false);
-    setFreeExplore(false);
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    if (maxScroll > 0) {
-      window.scrollTo({ top: t * maxScroll, behavior: "smooth" });
-    }
-    targetTRef.current = t;
+    setFreeExplore((prev) => {
+      if (prev) resetInputs();
+      return !prev;
+    });
+  }, [resetInputs]);
+
+  const setPadInput = useCallback((key: InputKey, pressed: boolean) => {
+    inputsRef.current[key] = pressed;
   }, []);
 
-  // Scroll listener -> updates targetT
+  const brakeAndCenter = useCallback(() => {
+    resetInputs();
+    // Gently re-center behind cyclist
+    exploreSpeedRef.current = 0;
+  }, [resetInputs]);
+
+  // Scroll + user interruption listeners (cancels auto-tour immediately!)
   useEffect(() => {
+    const cancelTour = () => {
+      if (isTouringRef.current) setIsTouring(false);
+    };
+
     const onScroll = () => {
-      if (isTouringRef.current) return;
+      if (isTouringRef.current || freeExploreRef.current) return;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const t = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
       targetTRef.current = t;
     };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (freeExploreRef.current) {
+        const gameKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "];
+        if (gameKeys.includes(e.key)) e.preventDefault();
+        const k = e.key.toLowerCase();
+        if (k === "w" || e.key === "ArrowUp") inputsRef.current.forward = true;
+        if (k === "s" || e.key === "ArrowDown") inputsRef.current.backward = true;
+        if (k === "a" || e.key === "ArrowLeft") inputsRef.current.left = true;
+        if (k === "d" || e.key === "ArrowRight") inputsRef.current.right = true;
+        if (e.key === " ") resetInputs();
+        return;
+      }
+      if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", " "].includes(e.key)) {
+        cancelTour();
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase();
+      if (k === "w" || e.key === "ArrowUp") inputsRef.current.forward = false;
+      if (k === "s" || e.key === "ArrowDown") inputsRef.current.backward = false;
+      if (k === "a" || e.key === "ArrowLeft") inputsRef.current.left = false;
+      if (k === "d" || e.key === "ArrowRight") inputsRef.current.right = false;
+    };
+
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("wheel", cancelTour, { passive: true });
+    window.addEventListener("touchstart", cancelTour, { passive: true });
+    window.addEventListener("keydown", onKeyDown, { passive: false });
+    window.addEventListener("keyup", onKeyUp);
     onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("wheel", cancelTour);
+      window.removeEventListener("touchstart", cancelTour);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+    };
+  }, [resetInputs]);
 
   // Escape closes project modal
   useEffect(() => {
@@ -98,7 +177,7 @@ export default function MeadowPortfolio3D() {
     return () => window.removeEventListener("keydown", onKey);
   }, [modalProject]);
 
-  // Main Three.js Scene Setup
+  // Main Three.js Scene
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -124,40 +203,43 @@ export default function MeadowPortfolio3D() {
 
     const scene = new THREE.Scene();
     const isMobile = width < 768;
-    const camera = new THREE.PerspectiveCamera(isMobile ? 62 : 52, width / height, 0.2, 420);
+    const camera = new THREE.PerspectiveCamera(isMobile ? 62 : 50, width / height, 0.2, 420);
 
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.maxPolarAngle = Math.PI / 2.08;
-    controls.minDistance = 4;
-    controls.maxDistance = 48;
-    controls.enabled = false;
-    controlsRef.current = controls;
-
-    // Build sunlit world, winding trail, cyclist & 5 interactive landmarks
     const curve = createTrailCurve();
     const world = createWorld(scene, curve);
     const cyclist = createCyclist();
     scene.add(cyclist.root);
 
+    // Initialize free-explore position from trail start
+    const startPt = curve.getPoint(0);
+    const startTan = curve.getTangent(0);
+    explorePosRef.current.set(startPt.x, getTerrainHeight(startPt.x, startPt.z) + 0.1, startPt.z);
+    exploreYawRef.current = Math.atan2(startTan.x, startTan.z);
+
+    // Set initial camera behind cyclist cleanly (no pillar blocking on first frame!)
+    const initRight = new THREE.Vector3(-startTan.z, 0, startTan.x).normalize();
+    camera.position
+      .copy(startPt)
+      .addScaledVector(startTan, -7.8)
+      .addScaledVector(initRight, 2.2);
+    camera.position.y = Math.max(getTerrainHeight(camera.position.x, camera.position.z) + 2.8, startPt.y + 3.4);
+
     const featured = projectsData.slice(0, 3);
     const landmarks = createLandmarks(scene, curve, featured);
 
-    // Raycasting for clickable 3D project pedestals
+    // Raycast clickable 3D project pedestals
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     const hitMeshes = landmarks.pedestalHits.flatMap((h: PedestalHit) => {
       const list: { obj: THREE.Object3D; id: string }[] = [];
       h.mesh.traverse((child) => {
-        if ((child as THREE.Mesh).isMesh) {
-          list.push({ obj: child, id: h.projectId });
-        }
+        if ((child as THREE.Mesh).isMesh) list.push({ obj: child, id: h.projectId });
       });
       return list;
     });
 
     const onPointerDown = (ev: PointerEvent) => {
+      if (isTouringRef.current) setIsTouring(false);
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
@@ -178,7 +260,7 @@ export default function MeadowPortfolio3D() {
       pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(hitMeshes.map((m) => m.obj), false);
-      renderer.domElement.style.cursor = hits.length > 0 ? "pointer" : freeExploreRef.current ? "grab" : "default";
+      renderer.domElement.style.cursor = hits.length > 0 ? "pointer" : "default";
     };
 
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
@@ -188,88 +270,160 @@ export default function MeadowPortfolio3D() {
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
       camera.aspect = w / h;
-      camera.fov = w < 768 ? 62 : 52;
+      camera.fov = w < 768 ? 62 : 50;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
     window.addEventListener("resize", onResize);
 
-    // Animation loop
     let animId = 0;
     let lastStop = -1;
     let lastUiUpdate = 0;
     const clock = new THREE.Clock();
     const desiredCamPos = new THREE.Vector3();
     const desiredLook = new THREE.Vector3();
-    const camLook = new THREE.Vector3(0, 2, 20);
+    const camLook = new THREE.Vector3(startPt.x, startPt.y + 1.6, startPt.z - 5);
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      const elapsed = clock.getElapsedTime();
+      const delta = Math.min(0.05, clock.getDelta());
+      const elapsed = clock.elapsedTime;
 
-      // Guided Auto-Tour gently drives scroll & cyclist forward
-      if (isTouringRef.current && !freeExploreRef.current) {
-        targetTRef.current += 0.00085;
-        if (targetTRef.current >= 1) {
-          targetTRef.current = 1;
-          setIsTouring(false);
+      let speedFactor = 0;
+      let turnLean = 0;
+
+      if (freeExploreRef.current) {
+        // Real Free Explore game controls (WASD / Arrows / on-screen pad)
+        const inp = inputsRef.current;
+        const accel = (inp.forward ? 1 : 0) - (inp.backward ? 1 : 0);
+        const steer = (inp.left ? 1 : 0) - (inp.right ? 1 : 0);
+
+        const maxSpeed = 12.5;
+        if (accel !== 0) {
+          exploreSpeedRef.current = THREE.MathUtils.clamp(
+            exploreSpeedRef.current + accel * 24 * delta,
+            -maxSpeed * 0.55,
+            maxSpeed
+          );
+        } else {
+          exploreSpeedRef.current *= Math.pow(0.04, delta);
+          if (Math.abs(exploreSpeedRef.current) < 0.04) exploreSpeedRef.current = 0;
         }
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        window.scrollTo({ top: targetTRef.current * maxScroll });
-      }
 
-      const prevT = currentTRef.current;
-      currentTRef.current = THREE.MathUtils.lerp(currentTRef.current, targetTRef.current, 0.065);
-      const t = THREE.MathUtils.clamp(currentTRef.current, 0, 1);
-      const velocity = (t - prevT) * 180;
+        if (steer !== 0) {
+          exploreYawRef.current += steer * 1.9 * delta;
+          turnLean = -steer * 1.1;
+        }
 
-      // Place cyclist on the winding trail
-      const pos = curve.getPoint(t);
-      const tan = curve.getTangent(t);
-      const aheadTan = curve.getTangent(Math.min(1, t + 0.03));
-      const turnLean = (aheadTan.x - tan.x) * 4.5;
+        const forwardX = Math.sin(exploreYawRef.current);
+        const forwardZ = Math.cos(exploreYawRef.current);
+        const nextX = THREE.MathUtils.clamp(explorePosRef.current.x + forwardX * exploreSpeedRef.current * delta, -68, 68);
+        const nextZ = THREE.MathUtils.clamp(explorePosRef.current.z + forwardZ * exploreSpeedRef.current * delta, -94, 46);
+        const groundY = getTerrainHeight(nextX, nextZ) + 0.1;
 
-      cyclist.root.position.set(pos.x, getTerrainHeight(pos.x, pos.z) + 0.1, pos.z);
-      cyclist.root.lookAt(pos.x + tan.x * 4, pos.y + tan.y * 4, pos.z + tan.z * 4);
-      // Note: procedural bike faces -Z, rotate 180° around Y to align forward along trail
-      cyclist.root.rotateY(Math.PI);
+        explorePosRef.current.set(nextX, groundY, nextZ);
+        cyclist.root.position.copy(explorePosRef.current);
+        cyclist.root.rotation.set(0, exploreYawRef.current + Math.PI, 0);
 
-      // Slow to a gentle idle stop at Sunset Pavilion (t > 0.94)
-      const speedFactor = t > 0.94 ? 0.15 : Math.max(0.55, Math.abs(velocity));
-      cyclist.update(elapsed, speedFactor, turnLean);
+        speedFactor = exploreSpeedRef.current * 0.28;
 
-      world.update(elapsed);
-      landmarks.update(elapsed);
+        // Smooth chase camera behind cyclist in Free Explore
+        const mobileScale = window.innerWidth < 768 ? 1.3 : 1.0;
+        desiredCamPos.set(
+          nextX - forwardX * 7.6 * mobileScale,
+          groundY + 3.5 * mobileScale,
+          nextZ - forwardZ * 7.6 * mobileScale
+        );
+        desiredLook.set(nextX + forwardX * 4.2, groundY + 1.5, nextZ + forwardZ * 4.2);
 
-      // Camera follows behind and slightly beside cyclist unless Free Explore is active
-      if (!freeExploreRef.current) {
+        if (camera.position.distanceTo(desiredCamPos) > 0.005) {
+          camera.position.lerp(desiredCamPos, 0.09);
+        } else {
+          camera.position.copy(desiredCamPos);
+        }
+        camLook.lerp(desiredLook, 0.11);
+        camera.lookAt(camLook);
+      } else {
+        // Guided Auto-Tour or Scroll-driven spline mode (strictly clamped [0, 1])
+        if (isTouringRef.current) {
+          targetTRef.current = THREE.MathUtils.clamp(targetTRef.current + delta * 0.055, 0, 1);
+          if (targetTRef.current >= 0.995) {
+            targetTRef.current = 1;
+            isTouringRef.current = false;
+            setIsTouring(false);
+          }
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          window.scrollTo({ top: targetTRef.current * maxScroll });
+        }
+
+        const prevT = currentTRef.current;
+        const diffT = targetTRef.current - prevT;
+        if (Math.abs(diffT) < 0.0005) {
+          currentTRef.current = targetTRef.current;
+        } else {
+          currentTRef.current = THREE.MathUtils.clamp(
+            THREE.MathUtils.lerp(prevT, targetTRef.current, 0.075),
+            0,
+            1
+          );
+        }
+
+        const t = currentTRef.current;
+        const velocity = (t - prevT) * 180;
+        const pos = curve.getPoint(t);
+        const tan = curve.getTangent(t);
+        const aheadTan = curve.getTangent(Math.min(1, t + 0.03));
+        turnLean = (aheadTan.x - tan.x) * 4.5;
+
+        const groundY = getTerrainHeight(pos.x, pos.z) + 0.1;
+        cyclist.root.position.set(pos.x, groundY, pos.z);
+        cyclist.root.lookAt(pos.x + tan.x * 4, pos.y + tan.y * 4, pos.z + tan.z * 4);
+        cyclist.root.rotateY(Math.PI);
+
+        // Sync Free Explore starting pose so switching feels seamless
+        explorePosRef.current.set(pos.x, groundY, pos.z);
+        exploreYawRef.current = Math.atan2(tan.x, tan.z);
+
+        speedFactor = t >= 0.96 ? 0.0 : Math.max(0.45, Math.abs(velocity));
+
         const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
         const mobileScale = window.innerWidth < 768 ? 1.32 : 1.0;
         desiredCamPos
           .copy(pos)
           .addScaledVector(tan, -7.8 * mobileScale)
-          .addScaledVector(right, 2.3 * mobileScale);
-        desiredCamPos.y = Math.max(getTerrainHeight(desiredCamPos.x, desiredCamPos.z) + 2.8, pos.y + 3.4 * mobileScale);
+          .addScaledVector(right, 2.2 * mobileScale);
+        desiredCamPos.y = Math.max(
+          getTerrainHeight(desiredCamPos.x, desiredCamPos.z) + 2.8,
+          pos.y + 3.4 * mobileScale
+        );
 
         desiredLook.copy(pos).addScaledVector(tan, 4.5);
-        desiredLook.y = pos.y + 1.6;
+        desiredLook.y = pos.y + 1.5;
 
-        camera.position.lerp(desiredCamPos, 0.07);
-        camLook.lerp(desiredLook, 0.08);
+        // Deadband threshold prevents micro-jitter / bounce at Contact 100%
+        if (camera.position.distanceTo(desiredCamPos) < 0.005) {
+          camera.position.copy(desiredCamPos);
+        } else {
+          camera.position.lerp(desiredCamPos, 0.08);
+        }
+        if (camLook.distanceTo(desiredLook) < 0.005) {
+          camLook.copy(desiredLook);
+        } else {
+          camLook.lerp(desiredLook, 0.09);
+        }
         camera.lookAt(camLook);
-        controls.target.copy(camLook);
-      } else {
-        controls.update();
       }
 
+      cyclist.update(elapsed, speedFactor, turnLean);
+      world.update(elapsed);
+      landmarks.update(elapsed);
       renderer.render(scene, camera);
 
-      // Throttle React state updates (~10 fps) for silky performance
       if (elapsed - lastUiUpdate > 0.1) {
         lastUiUpdate = elapsed;
+        const t = THREE.MathUtils.clamp(currentTRef.current, 0, 1);
         setProgress(t);
-        const stopIdx =
-          t < 0.14 ? 0 : t < 0.37 ? 1 : t < 0.62 ? 2 : t < 0.85 ? 3 : 4;
+        const stopIdx = t < 0.14 ? 0 : t < 0.37 ? 1 : t < 0.62 ? 2 : t < 0.85 ? 3 : 4;
         if (stopIdx !== lastStop) {
           lastStop = stopIdx;
           setActiveStop(stopIdx);
@@ -284,7 +438,6 @@ export default function MeadowPortfolio3D() {
       window.removeEventListener("resize", onResize);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
-      controls.dispose();
       renderer.dispose();
     };
   }, []);
@@ -300,7 +453,7 @@ export default function MeadowPortfolio3D() {
             TABASSUM AKTAR <span className="text-[#FF8500]">SADIA</span>
           </h1>
           <p className="text-sm text-[#555555] mb-6">
-            WebGL is unavailable on this device, so the 3D meadow tour is disabled. Browse all sections below.
+            WebGL is unavailable on this device. Explore the portfolio sections below.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link href="/projects" className="px-5 py-2.5 rounded-full bg-[#171717] text-white text-xs font-bold uppercase">
@@ -319,21 +472,21 @@ export default function MeadowPortfolio3D() {
   }
 
   return (
-    <div ref={trackRef} className="relative w-full" style={{ height: "520vh" }}>
-      {/* Fixed Full-Viewport 3D Meadow Canvas */}
+    <div className="relative w-full" style={{ height: "520vh" }}>
+      {/* Fixed WebGL Meadow Canvas */}
       <div
         ref={containerRef}
         className="fixed inset-0 w-full h-full z-0"
         aria-label="Interactive 3D sunlit meadow portfolio scene"
       />
 
-      {/* Minimal Quick-Jump Top Navbar */}
-      <header className="fixed top-0 left-0 right-0 z-30 bg-[#F3EEEA]/75 backdrop-blur-md border-b border-white/40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      {/* Minimal Top Quick-Jump Navbar */}
+      <header className="fixed top-0 left-0 right-0 z-30 bg-[#F3EEEA]/80 backdrop-blur-md border-b border-white/50">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => jumpTo(0)}
-            className="flex items-center gap-2.5 group shrink-0"
+            className="flex items-center gap-2 shrink-0"
             aria-label="Jump to Home"
           >
             <span className="w-8 h-8 rounded-full bg-[#FF8500] text-white font-black text-xs flex items-center justify-center shadow-sm">
@@ -351,7 +504,7 @@ export default function MeadowPortfolio3D() {
                 type="button"
                 onClick={() => jumpTo(wp.t)}
                 className={`px-2 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-wide sm:tracking-wider transition-colors whitespace-nowrap ${
-                  activeStop === idx
+                  activeStop === idx && !freeExplore
                     ? "bg-[#FF8500] text-white shadow-sm"
                     : "text-[#171717] hover:bg-white/60"
                 }`}
@@ -362,16 +515,10 @@ export default function MeadowPortfolio3D() {
           </nav>
 
           <div className="hidden md:flex items-center gap-2 shrink-0">
-            <Link
-              href="/experience"
-              className="text-[11px] font-bold uppercase tracking-wider text-[#171717] hover:text-[#FF8500] px-2 py-1"
-            >
+            <Link href="/experience" className="text-[11px] font-bold uppercase tracking-wider text-[#171717] hover:text-[#FF8500] px-2 py-1">
               Experience
             </Link>
-            <Link
-              href="/education"
-              className="text-[11px] font-bold uppercase tracking-wider text-[#171717] hover:text-[#FF8500] px-2 py-1"
-            >
+            <Link href="/education" className="text-[11px] font-bold uppercase tracking-wider text-[#171717] hover:text-[#FF8500] px-2 py-1">
               Education
             </Link>
             <a
@@ -386,13 +533,92 @@ export default function MeadowPortfolio3D() {
         </div>
       </header>
 
-      {/* Bottom Trail Progress & Free Explore Toggle */}
+      {/* FREE EXPLORE ACTIVE Badge */}
+      {freeExplore && (
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#171717]/90 text-white text-[11px] font-extrabold uppercase tracking-widest shadow-xl border border-[#FF8500]/60">
+            <span className="w-2 h-2 rounded-full bg-[#FF8500] animate-pulse" />
+            <span>FREE EXPLORE ACTIVE · WASD / Arrows</span>
+          </div>
+        </div>
+      )}
+
+      {/* On-Screen Game Controller Pad (shown ONLY in Free Explore mode) */}
+      {freeExplore && (
+        <div
+          className="fixed bottom-20 right-4 z-30 bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-2xl p-3 shadow-2xl select-none"
+          aria-label="Free Explore game controls"
+        >
+          <div className="grid grid-cols-3 gap-1.5 w-[132px]">
+            <div />
+            <button
+              type="button"
+              aria-label="Move Forward"
+              onPointerDown={() => setPadInput("forward", true)}
+              onPointerUp={() => setPadInput("forward", false)}
+              onPointerLeave={() => setPadInput("forward", false)}
+              className="h-10 rounded-xl bg-[#171717] active:bg-[#FF8500] text-white flex items-center justify-center shadow"
+            >
+              <ChevronUp className="w-5 h-5" />
+            </button>
+            <div />
+            <button
+              type="button"
+              aria-label="Turn Left"
+              onPointerDown={() => setPadInput("left", true)}
+              onPointerUp={() => setPadInput("left", false)}
+              onPointerLeave={() => setPadInput("left", false)}
+              className="h-10 rounded-xl bg-[#171717] active:bg-[#FF8500] text-white flex items-center justify-center shadow"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              aria-label="Brake and Center"
+              onClick={brakeAndCenter}
+              title="Brake / Reset"
+              className="h-10 rounded-xl bg-[#FF8500] active:bg-[#D96B00] text-white flex items-center justify-center shadow"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Turn Right"
+              onPointerDown={() => setPadInput("right", true)}
+              onPointerUp={() => setPadInput("right", false)}
+              onPointerLeave={() => setPadInput("right", false)}
+              className="h-10 rounded-xl bg-[#171717] active:bg-[#FF8500] text-white flex items-center justify-center shadow"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+            <div />
+            <button
+              type="button"
+              aria-label="Move Backward"
+              onPointerDown={() => setPadInput("backward", true)}
+              onPointerUp={() => setPadInput("backward", false)}
+              onPointerLeave={() => setPadInput("backward", false)}
+              className="h-10 rounded-xl bg-[#171717] active:bg-[#FF8500] text-white flex items-center justify-center shadow"
+            >
+              <ChevronDown className="w-5 h-5" />
+            </button>
+            <div />
+          </div>
+        </div>
+      )}
+
+      {/* Bottom Controls & Trail Progress */}
       <div className="fixed bottom-4 left-4 right-4 z-30 flex items-center justify-between gap-3 pointer-events-none">
-        <div className="pointer-events-auto flex items-center gap-2 bg-white/75 backdrop-blur-md border border-white/60 rounded-full px-3 py-2 shadow-lg">
+        <div className="pointer-events-auto flex items-center gap-2 bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-full px-3 py-2 shadow-lg">
           <button
             type="button"
             onClick={() => {
               setFreeExplore(false);
+              resetInputs();
+              if (targetTRef.current >= 0.995) {
+                targetTRef.current = 0;
+                window.scrollTo({ top: 0 });
+              }
               setIsTouring((v) => !v);
             }}
             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF8500] hover:bg-[#E67700] text-white text-[11px] font-extrabold uppercase tracking-wider transition-colors"
@@ -403,24 +629,21 @@ export default function MeadowPortfolio3D() {
 
           <button
             type="button"
-            onClick={() => {
-              setIsTouring(false);
-              setFreeExplore((v) => !v);
-            }}
+            onClick={toggleFreeExplore}
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider transition-colors ${
               freeExplore
-                ? "bg-[#171717] text-white"
-                : "bg-white/80 text-[#171717] hover:bg-white"
+                ? "bg-[#171717] text-white hover:bg-[#FF8500]"
+                : "bg-white text-[#171717] hover:bg-[#F3EEEA]"
             }`}
           >
             <Compass className="w-3 h-3" />
-            <span>{freeExplore ? "Exit Explore" : "Free Explore"}</span>
+            <span>{freeExplore ? "Exit Explore / Tour" : "Free Explore"}</span>
           </button>
         </div>
 
-        <div className="hidden sm:flex items-center gap-2.5 bg-white/75 backdrop-blur-md border border-white/60 rounded-full px-4 py-2 shadow-lg">
+        <div className="hidden sm:flex items-center gap-2.5 bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-full px-4 py-2 shadow-lg">
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#171717]">
-            {WAYPOINTS[activeStop].label}
+            {freeExplore ? "FREE EXPLORE" : WAYPOINTS[activeStop].label}
           </span>
           <div className="w-28 h-1.5 rounded-full bg-[#171717]/15 overflow-hidden">
             <div
@@ -434,184 +657,159 @@ export default function MeadowPortfolio3D() {
         </div>
       </div>
 
-      {/* Stop-Synchronized Glassmorphism Overlays */}
-      <div className="fixed inset-x-0 top-16 sm:top-20 bottom-16 z-20 pointer-events-none flex items-start sm:items-center justify-start px-4 sm:px-8 lg:px-12 pt-4 sm:pt-0">
-        {/* STOP 0: HERO */}
-        {activeStop === 0 && !freeExplore && (
-          <div className="pointer-events-auto max-w-md bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-3xl p-6 sm:p-7 shadow-2xl">
-            <span className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-widest text-[#FF8500] mb-2">
-              <span className="w-2 h-2 rounded-full bg-[#FF8500]" />
-              Full-Stack Developer · AIUB Graduate
-            </span>
-            <h1 className="editorial-heading text-3xl sm:text-4xl text-[#171717] mb-3">
-              TABASSUM AKTAR <span className="text-[#FF8500]">SADIA.</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-[#333333] leading-relaxed mb-5">
-              I&apos;m a Computer Science and Engineering graduate from AIUB with hands-on experience building full-stack web apps, backend APIs, and quality-tested software.
-            </p>
-            <div className="flex flex-wrap gap-2 mb-4">
-              <button
-                type="button"
-                onClick={() => {
-                  setFreeExplore(false);
-                  setIsTouring(true);
-                }}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#FF8500] hover:bg-[#E67700] text-white text-xs font-extrabold uppercase tracking-wider shadow-md transition-colors"
-              >
-                <Play className="w-3.5 h-3.5" />
-                <span>Start Guided Tour</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setFreeExplore(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#171717] hover:bg-[#333333] text-white text-xs font-bold uppercase tracking-wider transition-colors"
-              >
-                <Compass className="w-3.5 h-3.5" />
-                <span>Free Explore</span>
-              </button>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#171717]/10">
-              <a
-                href={socialsData.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/85 text-[11px] font-bold text-[#171717] hover:bg-[#171717] hover:text-white transition-colors"
-              >
-                <Github className="w-3.5 h-3.5" /> GitHub
-              </a>
-              <a
-                href={socialsData.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/85 text-[11px] font-bold text-[#171717] hover:bg-[#0A66C2] hover:text-white transition-colors"
-              >
-                <Linkedin className="w-3.5 h-3.5" /> LinkedIn
-              </a>
-              <a
-                href={`mailto:${socialsData.email}`}
-                aria-label="Email"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/85 text-[11px] font-bold text-[#171717] hover:bg-[#FF8500] hover:text-white transition-colors"
-              >
-                <Mail className="w-3.5 h-3.5" /> Email
-              </a>
-            </div>
-            <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#666666] flex items-center gap-1">
-              <ChevronDown className="w-3.5 h-3.5 text-[#FF8500]" />
-              Scroll to ride the trail
-            </p>
-          </div>
-        )}
-
-        {/* STOP 1: ABOUT */}
-        {activeStop === 1 && !freeExplore && (
-          <div className="pointer-events-auto max-w-md bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-3xl p-6 sm:p-7 shadow-2xl">
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#FF8500] block mb-1.5">
-              02 · HILLTOP OVERLOOK
-            </span>
-            <h2 className="editorial-heading text-2xl sm:text-3xl text-[#171717] mb-3">
-              ABOUT <span className="text-[#FF8500]">ME.</span>
-            </h2>
-            <p className="text-xs sm:text-sm text-[#333333] leading-relaxed mb-4">
-              Computer Science and Engineering graduate from American International University-Bangladesh (AIUB, CGPA 3.97 / 4.00). During my completed internship at Dcastalia Limited (September – December 2026), I contributed to 5+ production client projects across Next.js, Laravel, APIs, SEO, and QA testing.
-            </p>
-            <div className="grid grid-cols-3 gap-2 mb-4 text-center">
-              <div className="bg-white/85 rounded-xl p-2">
-                <span className="text-lg font-black text-[#171717] block">5+</span>
-                <span className="text-[9px] font-bold uppercase text-[#666666]">Client Projects</span>
-              </div>
-              <div className="bg-white/85 rounded-xl p-2">
-                <span className="text-lg font-black text-[#171717] block">3.97</span>
-                <span className="text-[9px] font-bold uppercase text-[#666666]">AIUB CGPA</span>
-              </div>
-              <div className="bg-white/85 rounded-xl p-2">
-                <span className="text-lg font-black text-[#FF8500] block">{projectsData.length}</span>
-                <span className="text-[9px] font-bold uppercase text-[#666666]">Total Work</span>
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/about" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#171717] hover:bg-[#FF8500] text-white text-[11px] font-bold uppercase tracking-wider transition-colors">
-                Full Bio <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-              <Link href="/experience" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#171717] border border-[#DDD5CC] hover:border-[#FF8500] text-[11px] font-bold uppercase tracking-wider transition-colors">
-                Experience
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {/* STOP 2: PROJECTS */}
-        {activeStop === 2 && !freeExplore && (
-          <div className="pointer-events-auto max-w-md bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-3xl p-6 sm:p-7 shadow-2xl">
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#FF8500] block mb-1.5">
-              03 · GALLERY MEADOW
-            </span>
-            <h2 className="editorial-heading text-2xl sm:text-3xl text-[#171717] mb-2">
-              FEATURED <span className="text-[#FF8500]">PROJECTS.</span>
-            </h2>
-            <p className="text-xs text-[#444444] mb-4">
-              Click any floating 3D pedestal in the meadow — or pick a project below — to inspect details and live links.
-            </p>
-            <div className="space-y-2 mb-4">
-              {featuredProjects.map((p) => (
+      {/* Stop-Synchronized Frosted Glass Cards */}
+      {!freeExplore && (
+        <div className="fixed inset-x-0 top-16 sm:top-20 bottom-16 z-20 pointer-events-none flex items-start sm:items-center justify-start px-4 sm:px-8 lg:px-12 pt-4 sm:pt-0">
+          {activeStop === 0 && (
+            <div className="pointer-events-auto max-w-md bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-3xl p-6 sm:p-7 shadow-2xl">
+              <span className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-widest text-[#FF8500] mb-2">
+                <span className="w-2 h-2 rounded-full bg-[#FF8500]" />
+                Full-Stack Developer · AIUB Graduate
+              </span>
+              <h1 className="editorial-heading text-3xl sm:text-4xl text-[#171717] mb-3">
+                TABASSUM AKTAR <span className="text-[#FF8500]">SADIA.</span>
+              </h1>
+              <p className="text-xs sm:text-sm text-[#333333] leading-relaxed mb-5">
+                Computer Science and Engineering graduate from AIUB with hands-on experience building full-stack web apps, backend APIs, and quality-tested software.
+              </p>
+              <div className="flex flex-wrap gap-2 mb-4">
                 <button
-                  key={p.id}
                   type="button"
-                  onClick={() => setModalProject(p)}
-                  className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white/90 hover:bg-[#171717] text-[#171717] hover:text-white border border-[#E3DDD6] transition-colors text-left group"
+                  onClick={() => {
+                    setFreeExplore(false);
+                    setIsTouring(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#FF8500] hover:bg-[#E67700] text-white text-xs font-extrabold uppercase tracking-wider shadow-md transition-colors"
                 >
-                  <span className="text-xs font-bold truncate">{p.title}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#FF8500] shrink-0" />
+                  <Play className="w-3.5 h-3.5" />
+                  <span>Start Guided Tour</span>
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={toggleFreeExplore}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#171717] hover:bg-[#333333] text-white text-xs font-bold uppercase tracking-wider transition-colors"
+                >
+                  <Compass className="w-3.5 h-3.5" />
+                  <span>Free Explore</span>
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#171717]/10">
+                <a href={socialsData.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-[11px] font-bold text-[#171717] hover:bg-[#171717] hover:text-white transition-colors">
+                  <Github className="w-3.5 h-3.5" /> GitHub
+                </a>
+                <a href={socialsData.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-[11px] font-bold text-[#171717] hover:bg-[#0A66C2] hover:text-white transition-colors">
+                  <Linkedin className="w-3.5 h-3.5" /> LinkedIn
+                </a>
+                <a href={`mailto:${socialsData.email}`} aria-label="Email" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-[11px] font-bold text-[#171717] hover:bg-[#FF8500] hover:text-white transition-colors">
+                  <Mail className="w-3.5 h-3.5" /> Email
+                </a>
+              </div>
+              <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#666666] flex items-center gap-1">
+                <ChevronDown className="w-3.5 h-3.5 text-[#FF8500]" />
+                Scroll to ride the trail
+              </p>
             </div>
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FF8500] hover:bg-[#E67700] text-white text-[11px] font-extrabold uppercase tracking-wider transition-colors"
-            >
-              Browse All {projectsData.length} Projects <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        )}
+          )}
 
-        {/* STOP 3: SKILLS */}
-        {activeStop === 3 && !freeExplore && (
-          <div className="pointer-events-auto max-w-md bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-3xl p-6 sm:p-7 shadow-2xl">
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#FF8500] block mb-1.5">
-              04 · SKILLS WINDMILL
-            </span>
-            <h2 className="editorial-heading text-2xl sm:text-3xl text-[#171717] mb-3">
-              TECHNICAL <span className="text-[#FF8500]">TOOLKIT.</span>
-            </h2>
-            <p className="text-xs sm:text-sm text-[#333333] leading-relaxed mb-4">
-              Full-stack engineering across modern frontends, RESTful backend APIs, relational databases, technical SEO, and automated software testing.
-            </p>
-            <div className="flex flex-wrap gap-1.5 mb-5">
-              {["Next.js", "React", "TypeScript", "Laravel", "NestJS", "ASP.NET Core", "PostgreSQL", "MySQL", "Selenium IDE", "OWASP ZAP"].map((s) => (
-                <span key={s} className="px-2.5 py-1 rounded-full bg-white/90 border border-[#DDD5CC] text-[11px] font-bold text-[#171717]">
-                  {s}
-                </span>
-              ))}
+          {activeStop === 1 && (
+            <div className="pointer-events-auto max-w-md bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-3xl p-6 sm:p-7 shadow-2xl">
+              <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#FF8500] block mb-1.5">
+                02 · HILLTOP OVERLOOK
+              </span>
+              <h2 className="editorial-heading text-2xl sm:text-3xl text-[#171717] mb-3">
+                ABOUT <span className="text-[#FF8500]">ME.</span>
+              </h2>
+              <p className="text-xs sm:text-sm text-[#333333] leading-relaxed mb-4">
+                Computer Science and Engineering graduate from AIUB (CGPA 3.97 / 4.00). During my completed internship at Dcastalia Limited (September – December 2026), I contributed to 5+ production client projects across Next.js, Laravel, APIs, SEO, and QA testing.
+              </p>
+              <div className="grid grid-cols-3 gap-2 mb-4 text-center">
+                <div className="bg-white rounded-xl p-2">
+                  <span className="text-lg font-black text-[#171717] block">5+</span>
+                  <span className="text-[9px] font-bold uppercase text-[#666666]">Client Projects</span>
+                </div>
+                <div className="bg-white rounded-xl p-2">
+                  <span className="text-lg font-black text-[#171717] block">3.97</span>
+                  <span className="text-[9px] font-bold uppercase text-[#666666]">AIUB CGPA</span>
+                </div>
+                <div className="bg-white rounded-xl p-2">
+                  <span className="text-lg font-black text-[#FF8500] block">{projectsData.length}</span>
+                  <span className="text-[9px] font-bold uppercase text-[#666666]">Total Work</span>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Link href="/about" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#171717] hover:bg-[#FF8500] text-white text-[11px] font-bold uppercase tracking-wider transition-colors">
+                  Full Bio <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+                <Link href="/experience" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#171717] border border-[#DDD5CC] hover:border-[#FF8500] text-[11px] font-bold uppercase tracking-wider transition-colors">
+                  Experience
+                </Link>
+              </div>
             </div>
-            <Link
-              href="/skills"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#171717] hover:bg-[#FF8500] text-white text-[11px] font-bold uppercase tracking-wider transition-colors"
-            >
-              Explore Full Skills <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        )}
+          )}
 
-        {/* STOP 4: CONTACT */}
-        {activeStop === 4 && !freeExplore && (
-          <div className="pointer-events-auto max-w-lg w-full max-h-[76vh] overflow-y-auto rounded-3xl shadow-2xl">
-            <ContactForm />
-          </div>
-        )}
-      </div>
+          {activeStop === 2 && (
+            <div className="pointer-events-auto max-w-md bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-3xl p-6 sm:p-7 shadow-2xl">
+              <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#FF8500] block mb-1.5">
+                03 · GALLERY MEADOW
+              </span>
+              <h2 className="editorial-heading text-2xl sm:text-3xl text-[#171717] mb-2">
+                FEATURED <span className="text-[#FF8500]">PROJECTS.</span>
+              </h2>
+              <p className="text-xs text-[#444444] mb-4">
+                Click any floating 3D pedestal in the meadow — or choose a project below — to inspect details.
+              </p>
+              <div className="space-y-2 mb-4">
+                {featuredProjects.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setModalProject(p)}
+                    className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white hover:bg-[#171717] text-[#171717] hover:text-white border border-[#E3DDD6] transition-colors text-left"
+                  >
+                    <span className="text-xs font-bold truncate">{p.title}</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#FF8500] shrink-0" />
+                  </button>
+                ))}
+              </div>
+              <Link href="/projects" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FF8500] hover:bg-[#E67700] text-white text-[11px] font-extrabold uppercase tracking-wider transition-colors">
+                Browse All {projectsData.length} Projects <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          )}
 
-      {/* Project Detail Modal (opened by clicking 3D pedestals or project buttons) */}
+          {activeStop === 3 && (
+            <div className="pointer-events-auto max-w-md bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-3xl p-6 sm:p-7 shadow-2xl">
+              <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#FF8500] block mb-1.5">
+                04 · SKILLS WINDMILL
+              </span>
+              <h2 className="editorial-heading text-2xl sm:text-3xl text-[#171717] mb-3">
+                TECHNICAL <span className="text-[#FF8500]">TOOLKIT.</span>
+              </h2>
+              <p className="text-xs sm:text-sm text-[#333333] leading-relaxed mb-4">
+                Full-stack engineering across modern frontends, RESTful backend APIs, relational databases, technical SEO, and automated software testing.
+              </p>
+              <div className="flex flex-wrap gap-1.5 mb-5">
+                {["Next.js", "React", "TypeScript", "Laravel", "NestJS", "ASP.NET Core", "PostgreSQL", "MySQL", "Selenium IDE", "OWASP ZAP"].map((s) => (
+                  <span key={s} className="px-2.5 py-1 rounded-full bg-white border border-[#DDD5CC] text-[11px] font-bold text-[#171717]">
+                    {s}
+                  </span>
+                ))}
+              </div>
+              <Link href="/skills" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#171717] hover:bg-[#FF8500] text-white text-[11px] font-bold uppercase tracking-wider transition-colors">
+                Explore Full Skills <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          )}
+
+          {activeStop === 4 && (
+            <div className="pointer-events-auto max-w-lg w-full max-h-[76vh] overflow-y-auto rounded-3xl shadow-2xl">
+              <ContactForm />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Project Detail Modal */}
       {modalProject && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
@@ -625,11 +823,7 @@ export default function MeadowPortfolio3D() {
           >
             {modalProject.image && (
               <div className="relative aspect-[16/9] w-full bg-[#171717] overflow-hidden">
-                <img
-                  src={modalProject.image}
-                  alt={modalProject.title}
-                  className="w-full h-full object-cover object-top"
-                />
+                <img src={modalProject.image} alt={modalProject.title} className="w-full h-full object-cover object-top" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#171717]/90 via-transparent to-[#171717]/30" />
                 <button
                   type="button"

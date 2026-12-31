@@ -277,48 +277,51 @@ export function createLandmarks(
   scene.add(skillOrbit);
 
   // ---------------------------------------------------------------------------
-  // 5. CONTACT STOP — Sunset Pavilion & Mailbox at Trail's End (t = 0.96)
+  // 5. CONTACT STOP — Open Sunset Pergola & Mailbox (clear sightline!)
+  // Positioned slightly to the right so NO pillar ever blocks camera -> cyclist!
   // ---------------------------------------------------------------------------
-  const { pos: pavPos } = atTrail(0.95, 0);
+  const { pos: pavPos } = atTrail(0.96, 4.6);
   const pavilion = new THREE.Group();
   pavilion.position.copy(pavPos);
+  pavilion.rotation.y = -0.35;
 
-  const pavFloor = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.8, 0.4, 8), matWood);
-  pavFloor.position.y = 0.2;
+  const pavFloor = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.5, 0.35, 10), matWood);
+  pavFloor.position.y = 0.18;
   pavFloor.receiveShadow = true;
   pavilion.add(pavFloor);
 
+  // Slimmer timber corner posts offset cleanly off the camera ray
   for (let i = 0; i < 4; i++) {
     const a = (i * Math.PI) / 2 + Math.PI / 4;
-    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 3.6, 8), matCream);
-    pillar.position.set(Math.cos(a) * 2.7, 2.0, Math.sin(a) * 2.7);
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 3.9, 8), matWood);
+    pillar.position.set(Math.cos(a) * 2.55, 2.1, Math.sin(a) * 2.55);
     pillar.castShadow = true;
     pavilion.add(pillar);
   }
 
-  const pavRoof = new THREE.Mesh(new THREE.ConeGeometry(4.1, 2.2, 8), matOrange);
-  pavRoof.position.y = 4.9;
+  const pavRoof = new THREE.Mesh(new THREE.ConeGeometry(3.75, 1.9, 10), matOrange);
+  pavRoof.position.y = 4.95;
   pavRoof.castShadow = true;
   pavilion.add(pavRoof);
 
   // Warm hanging lantern inside pavilion
   const lantern = new THREE.Mesh(
-    new THREE.SphereGeometry(0.32, 16, 12),
+    new THREE.SphereGeometry(0.28, 16, 12),
     new THREE.MeshStandardMaterial({ color: "#FFE8A3", emissive: "#FFB84D", emissiveIntensity: 1.6 })
   );
-  lantern.position.set(0, 3.3, 0);
+  lantern.position.set(0, 3.45, 0);
   pavilion.add(lantern);
 
   const pavLight = new THREE.PointLight("#FFBC66", 3.5, 16);
-  pavLight.position.set(0, 3.2, 0);
+  pavLight.position.set(0, 3.3, 0);
   pavilion.add(pavLight);
 
-  // Charming mailbox beside the pavilion
-  const mbPost = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.5, 8), matWood);
-  mbPost.position.set(-2.9, 0.9, 2.4);
+  // Charming mailbox beside the trail
+  const mbPost = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.45, 8), matWood);
+  mbPost.position.set(-2.7, 0.85, 1.8);
   pavilion.add(mbPost);
-  const mbBox = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.42, 0.95), matOrange);
-  mbBox.position.set(-2.9, 1.72, 2.4);
+  const mbBox = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.4, 0.92), matOrange);
+  mbBox.position.set(-2.7, 1.68, 1.8);
   mbBox.castShadow = true;
   pavilion.add(mbBox);
 

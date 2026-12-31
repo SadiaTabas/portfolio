@@ -32,16 +32,6 @@ const iconMap = {
   tools: Wrench,
 };
 
-// Intentional bento column spans proportional to each category's skill count
-const spanMap: Record<string, string> = {
-  frontend: "lg:col-span-6",
-  backend: "lg:col-span-6",
-  databases: "lg:col-span-4",
-  "testing-qa": "lg:col-span-8",
-  "security-performance-seo": "lg:col-span-5",
-  tools: "lg:col-span-7",
-};
-
 export default function SkillsPage() {
   return (
     <div className="bg-[#F3EEEA] min-h-screen py-8">
@@ -61,32 +51,24 @@ export default function SkillsPage() {
           </p>
         </div>
 
-        {/* Balanced asymmetric bento grid sized naturally to content */}
-        <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 sm:gap-6 items-start mb-16">
+        {/* Equal-size, equal-height 3-column grid across all 6 skill cards */}
+        <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr items-stretch mb-16">
           {skillCategories.map((cat) => {
             const Icon = iconMap[cat.id as keyof typeof iconMap] || Cpu;
-            const colSpan = spanMap[cat.id] || "lg:col-span-6";
-            const isPrimary = cat.id === "frontend" || cat.id === "backend";
 
             return (
-              <StaggerItem key={cat.id} className={colSpan}>
-                <div
-                  className={`rounded-2xl p-6 sm:p-7 border shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 ${
-                    isPrimary
-                      ? "bg-white border-[#DDD5CC] hover:border-[#FF8500]"
-                      : "bg-white/95 border-[#E3DDD6] hover:border-[#FF8500]"
-                  }`}
-                >
+              <StaggerItem key={cat.id} className="h-full">
+                <div className="h-full flex flex-col rounded-2xl p-6 sm:p-7 bg-white border border-[#E3DDD6] shadow-sm hover:border-[#FF8500] hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-10 h-10 rounded-xl bg-[#FFF1E5] text-[#FF8500] flex items-center justify-center shrink-0">
                         <Icon className="w-5 h-5" />
                       </div>
                       <div className="min-w-0">
-                        <h2 className="text-base font-black text-[#171717] tracking-tight uppercase leading-tight">
+                        <h2 className="text-base font-black text-[#171717] tracking-tight uppercase leading-tight line-clamp-1">
                           {cat.category}
                         </h2>
-                        <span className="text-[11px] font-medium text-[#777777]">
+                        <span className="text-[11px] font-medium text-[#777777] block line-clamp-1">
                           {cat.badge}
                         </span>
                       </div>
@@ -96,11 +78,11 @@ export default function SkillsPage() {
                     </span>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-[#666666] leading-relaxed mb-5">
+                  <p className="text-xs sm:text-sm text-[#666666] leading-relaxed min-h-[2.75rem] line-clamp-2 mb-5">
                     {cat.description}
                   </p>
 
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex-1 flex flex-wrap content-start gap-2">
                     {cat.skills.map((skill) => (
                       <span
                         key={skill.name}
