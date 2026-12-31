@@ -66,6 +66,14 @@ export default function MeadowPortfolio3D() {
   const currentTRef = useRef(0);
   const isTouringRef = useRef(false);
   const freeExploreRef = useRef(false);
+  const jumpAnimRef = useRef<{
+    active: boolean;
+    startT: number;
+    endT: number;
+    elapsed: number;
+    duration: number;
+    destStop: number;
+  }>({ active: false, startT: 0, endT: 0, elapsed: 0, duration: 1, destStop: 0 });
   const explorePosRef = useRef(new THREE.Vector3(0, 0, 34));
   const exploreYawRef = useRef(0);
   const exploreSpeedRef = useRef(0);
@@ -133,23 +141,45 @@ export default function MeadowPortfolio3D() {
     };
   }, [mobileMenuOpen]);
 
-  // Smooth jump to any waypoint
+  // Single continuous eased quick-jump (power2.inOut, zero scroll conflict!)
   const jumpTo = useCallback(
     (t: number) => {
       setIsTouring(false);
+      isTouringRef.current = false;
       setFreeExplore(false);
+      freeExploreRef.current = false;
       resetInputs();
       const clamped = THREE.MathUtils.clamp(t, 0, 1);
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      if (maxScroll > 0) {
-        window.scrollTo({ top: clamped * maxScroll, behavior: "smooth" });
+      const startT = currentTRef.current;
+      const dist = Math.abs(clamped - startT);
+      const destStop =
+        clamped < 0.14 ? 0 : clamped < 0.37 ? 1 : clamped < 0.62 ? 2 : clamped < 0.85 ? 3 : 4;
+
+      if (dist < 0.004) {
+        jumpAnimRef.current.active = false;
+        currentTRef.current = clamped;
+        targetTRef.current = clamped;
+        setActiveStop(destStop);
+        setProgress(clamped);
+        return;
       }
+
+      const duration = THREE.MathUtils.clamp(dist * 2.4, 0.85, 1.8);
+      jumpAnimRef.current = {
+        active: true,
+        startT,
+        endT: clamped,
+        elapsed: 0,
+        duration,
+        destStop,
+      };
       targetTRef.current = clamped;
     },
     [resetInputs]
   );
 
   const toggleFreeExplore = useCallback(() => {
+    jumpAnimRef.current.active = false;
     setIsTouring(false);
     setFreeExplore((prev) => {
       if (prev) resetInputs();
@@ -167,14 +197,18 @@ export default function MeadowPortfolio3D() {
     exploreSpeedRef.current = 0;
   }, [resetInputs]);
 
-  // Scroll + user interruption listeners (cancels auto-tour immediately!)
+  // Scroll + user interruption listeners (cancels auto-tour & quick-jump immediately!)
   useEffect(() => {
     const cancelTour = () => {
       if (isTouringRef.current) setIsTouring(false);
+      if (jumpAnimRef.current.active) {
+        jumpAnimRef.current.active = false;
+        targetTRef.current = currentTRef.current;
+      }
     };
 
     const onScroll = () => {
-      if (isTouringRef.current || freeExploreRef.current) return;
+      if (isTouringRef.current || freeExploreRef.current || jumpAnimRef.current.active) return;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const t = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
       targetTRef.current = t;
@@ -428,32 +462,54 @@ export default function MeadowPortfolio3D() {
         camLook.lerp(desiredLook, 0.11);
         camera.lookAt(camLook);
       } else {
-        // Guided Auto-Tour or Scroll-driven spline mode (strictly clamped [0, 1])
-        if (isTouringRef.current) {
-          targetTRef.current = THREE.MathUtils.clamp(targetTRef.current + delta * 0.055, 0, 1);
-          if (targetTRef.current >= 0.995) {
-            targetTRef.current = 1;
-            isTouringRef.current = false;
-            setIsTouring(false);
-          }
-          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-          window.scrollTo({ top: targetTRef.current * maxScroll });
-        }
-
+        // Guided Auto-Tour, Single-Tween Quick-Jump, or Scroll-driven spline mode ([0, 1])
         const prevT = currentTRef.current;
-        const diffT = targetTRef.current - prevT;
-        if (Math.abs(diffT) < 0.0005) {
-          currentTRef.current = targetTRef.current;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+
+        if (jumpAnimRef.current.active) {
+          const j = jumpAnimRef.current;
+          j.elapsed += delta;
+          const u = THREE.MathUtils.clamp(j.elapsed / j.duration, 0, 1);
+          // Smooth power2.inOut ease
+          const eased = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+          const nextT = THREE.MathUtils.clamp(THREE.MathUtils.lerp(j.startT, j.endT, eased), 0, 1);
+          currentTRef.current = nextT;
+          targetTRef.current = j.endT;
+          window.scrollTo({ top: nextT * maxScroll, behavior: "instant" });
+
+          if (u >= 1 || Math.abs(nextT - j.endT) < 0.004) {
+            currentTRef.current = j.endT;
+            j.active = false;
+            window.scrollTo({ top: j.endT * maxScroll, behavior: "instant" });
+            setActiveStop(j.destStop);
+            setProgress(j.endT);
+          }
         } else {
-          currentTRef.current = THREE.MathUtils.clamp(
-            THREE.MathUtils.lerp(prevT, targetTRef.current, 0.075),
-            0,
-            1
-          );
+          if (isTouringRef.current) {
+            targetTRef.current = THREE.MathUtils.clamp(targetTRef.current + delta * 0.055, 0, 1);
+            if (targetTRef.current >= 0.995) {
+              targetTRef.current = 1;
+              isTouringRef.current = false;
+              setIsTouring(false);
+            }
+            window.scrollTo({ top: targetTRef.current * maxScroll, behavior: "instant" });
+          }
+
+          const diffT = targetTRef.current - prevT;
+          if (Math.abs(diffT) < 0.0005) {
+            currentTRef.current = targetTRef.current;
+          } else {
+            currentTRef.current = THREE.MathUtils.clamp(
+              THREE.MathUtils.lerp(prevT, targetTRef.current, 0.075),
+              0,
+              1
+            );
+          }
         }
 
         const t = currentTRef.current;
-        const velocity = (t - prevT) * 180;
+        // Actual smoothed spline velocity drives wheel spin, pedaling & scarf/hair sway
+        const splineVelocity = Math.abs(t - prevT) / Math.max(delta, 0.001);
         const pos = curve.getPoint(t);
         const tan = curve.getTangent(t);
         const aheadTan = curve.getTangent(Math.min(1, t + 0.03));
@@ -468,7 +524,7 @@ export default function MeadowPortfolio3D() {
         explorePosRef.current.set(pos.x, groundY, pos.z);
         exploreYawRef.current = Math.atan2(tan.x, tan.z);
 
-        speedFactor = t >= 0.96 ? 0.0 : Math.max(0.45, Math.abs(velocity));
+        speedFactor = t >= 0.995 && splineVelocity < 0.01 ? 0.0 : THREE.MathUtils.clamp(splineVelocity * 5.2, 0.0, 3.6);
 
         const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
         const mobileScale = window.innerWidth < 768 ? 1.32 : 1.0;
@@ -515,10 +571,13 @@ export default function MeadowPortfolio3D() {
         lastUiUpdate = elapsed;
         const t = THREE.MathUtils.clamp(currentTRef.current, 0, 1);
         setProgress(t);
-        const stopIdx = t < 0.14 ? 0 : t < 0.37 ? 1 : t < 0.62 ? 2 : t < 0.85 ? 3 : 4;
-        if (stopIdx !== lastStop) {
-          lastStop = stopIdx;
-          setActiveStop(stopIdx);
+        // Suppress intermediate stop card pop-ups while a quick-jump tween is in flight
+        if (!jumpAnimRef.current.active) {
+          const stopIdx = t < 0.14 ? 0 : t < 0.37 ? 1 : t < 0.62 ? 2 : t < 0.85 ? 3 : 4;
+          if (stopIdx !== lastStop) {
+            lastStop = stopIdx;
+            setActiveStop(stopIdx);
+          }
         }
       }
     };
