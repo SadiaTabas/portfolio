@@ -34,6 +34,21 @@ export default function Navbar() {
     setMobileMenuOpen(false);
   }, [pathname]);
 
+  // Close mobile drawer on Escape and prevent background scroll when open
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileMenuOpen]);
+
   const primaryCv = profileData.cvDownloads[0];
   if (pathname === "/") return null;
 
@@ -151,16 +166,26 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer Backdrop + Drawer */}
       <AnimatePresence>
         {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
-            className="lg:hidden overflow-hidden bg-[#F3EEEA] border-b border-[#E3DDD6] shadow-xl"
-          >
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setMobileMenuOpen(false)}
+              className="lg:hidden fixed inset-0 top-[68px] z-40 bg-black/35 backdrop-blur-[2px]"
+              aria-hidden="true"
+            />
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
+              className="lg:hidden relative z-50 overflow-y-auto max-h-[calc(100dvh-4.5rem)] overscroll-contain bg-[#F3EEEA] border-b border-[#E3DDD6] shadow-xl"
+            >
             <div className="px-4 pt-3 pb-6">
               <nav className="flex flex-col space-y-1" aria-label="Mobile navigation">
                 {navLinks.map((link) => {
@@ -226,7 +251,8 @@ export default function Navbar() {
                 </a>
               </div>
             </div>
-          </motion.div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </header>

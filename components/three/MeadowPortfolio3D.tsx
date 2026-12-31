@@ -21,6 +21,7 @@ import {
   ChevronLeft,
   ChevronRight,
   RotateCcw,
+  Menu,
 } from "lucide-react";
 import { createWorld, createTrailCurve, getTerrainHeight } from "@/components/three/scene/createWorld";
 import { createCyclist } from "@/components/three/scene/createCyclist";
@@ -48,6 +49,7 @@ export default function MeadowPortfolio3D() {
   const [activeStop, setActiveStop] = useState(0);
   const [isTouring, setIsTouring] = useState(false);
   const [freeExplore, setFreeExplore] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [modalProject, setModalProject] = useState<Project | null>(null);
 
   // Shared animation-loop refs (avoid React re-renders per frame)
@@ -78,6 +80,21 @@ export default function MeadowPortfolio3D() {
     freeExploreRef.current = freeExplore;
     if (!freeExplore) resetInputs();
   }, [freeExplore, resetInputs]);
+
+  // Close mobile drawer on Escape and prevent background scroll while open
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileMenuOpen]);
 
   // Smooth jump to any waypoint
   const jumpTo = useCallback(
@@ -480,33 +497,37 @@ export default function MeadowPortfolio3D() {
         aria-label="Interactive 3D sunlit meadow portfolio scene"
       />
 
-      {/* Minimal Top Quick-Jump Navbar */}
-      <header className="fixed top-0 left-0 right-0 z-30 bg-[#F3EEEA]/80 backdrop-blur-md border-b border-white/50">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+      {/* Minimal Top Quick-Jump Navbar (Desktop >= 1024px shows inline links; Mobile/Tablet < 1024px uses clean Drawer) */}
+      <header className="fixed top-0 left-0 right-0 z-50 bg-[#F3EEEA]/90 backdrop-blur-md border-b border-white/60 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
           <button
             type="button"
-            onClick={() => jumpTo(0)}
-            className="flex items-center gap-2 shrink-0"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              jumpTo(0);
+            }}
+            className="flex items-center gap-2 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8500] rounded-full"
             aria-label="Jump to Home"
           >
-            <span className="w-8 h-8 rounded-full bg-[#FF8500] text-white font-black text-xs flex items-center justify-center shadow-sm">
+            <span className="w-9 h-9 rounded-full bg-[#FF8500] text-white font-black text-xs flex items-center justify-center shadow-sm">
               TS
             </span>
-            <span className="font-extrabold text-xs sm:text-sm tracking-tight text-[#171717] hidden sm:inline">
+            <span className="font-extrabold text-xs sm:text-sm tracking-tight text-[#171717] hidden sm:inline whitespace-nowrap">
               TABASSUM AKTAR SADIA
             </span>
           </button>
 
-          <nav className="flex items-center gap-0.5 sm:gap-2" aria-label="3D tour quick jump">
+          {/* Desktop Quick-Jump Links (>= 1024px) */}
+          <nav className="hidden lg:flex items-center gap-1.5" aria-label="3D tour quick jump">
             {WAYPOINTS.map((wp, idx) => (
               <button
                 key={wp.id}
                 type="button"
                 onClick={() => jumpTo(wp.t)}
-                className={`px-2 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-wide sm:tracking-wider transition-colors whitespace-nowrap ${
+                className={`px-3 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider transition-colors whitespace-nowrap ${
                   activeStop === idx && !freeExplore
                     ? "bg-[#FF8500] text-white shadow-sm"
-                    : "text-[#171717] hover:bg-white/60"
+                    : "text-[#171717] hover:bg-white/70"
                 }`}
               >
                 {wp.label}
@@ -514,7 +535,8 @@ export default function MeadowPortfolio3D() {
             ))}
           </nav>
 
-          <div className="hidden md:flex items-center gap-2 shrink-0">
+          {/* Desktop Right Links (>= 1024px) */}
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
             <Link href="/experience" className="text-[11px] font-bold uppercase tracking-wider text-[#171717] hover:text-[#FF8500] px-2 py-1">
               Experience
             </Link>
@@ -530,7 +552,83 @@ export default function MeadowPortfolio3D() {
               <span>CV</span>
             </a>
           </div>
+
+          {/* Mobile / Tablet Hamburger Toggle (< 1024px) */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className="lg:hidden p-2 rounded-lg bg-[#E8E2DC] text-[#171717] hover:text-[#FF8500] transition-colors shrink-0"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
+
+        {/* Mobile / Tablet Drawer (< 1024px) */}
+        {mobileMenuOpen && (
+          <>
+            <div
+              onClick={() => setMobileMenuOpen(false)}
+              className="lg:hidden fixed inset-0 top-[61px] z-40 bg-black/40 backdrop-blur-[2px]"
+              aria-hidden="true"
+            />
+            <div className="lg:hidden relative z-50 bg-[#F3EEEA] border-b border-[#E3DDD6] shadow-2xl max-h-[calc(100dvh-4.25rem)] overflow-y-auto overscroll-contain">
+              <div className="px-4 py-4 space-y-4">
+                <nav className="flex flex-col space-y-1" aria-label="Mobile navigation">
+                  {WAYPOINTS.map((wp, idx) => (
+                    <button
+                      key={wp.id}
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        jumpTo(wp.t);
+                      }}
+                      className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider transition-colors text-left ${
+                        activeStop === idx && !freeExplore
+                          ? "bg-[#FF8500] text-white"
+                          : "text-[#171717] hover:bg-[#EAE4DE]"
+                      }`}
+                    >
+                      <span>{wp.label}</span>
+                      <ArrowRight className={`w-4 h-4 ${activeStop === idx && !freeExplore ? "text-white" : "text-[#777777]"}`} />
+                    </button>
+                  ))}
+                  <Link
+                    href="/experience"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider text-[#171717] hover:bg-[#EAE4DE]"
+                  >
+                    <span>Experience</span>
+                    <ArrowRight className="w-4 h-4 text-[#777777]" />
+                  </Link>
+                  <Link
+                    href="/education"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider text-[#171717] hover:bg-[#EAE4DE]"
+                  >
+                    <span>Education</span>
+                    <ArrowRight className="w-4 h-4 text-[#777777]" />
+                  </Link>
+                </nav>
+
+                <div className="pt-3 border-t border-[#E3DDD6] flex flex-col gap-2">
+                  <a
+                    href={primaryCv.path}
+                    download={primaryCv.fileName}
+                    className="flex items-center justify-between px-4 py-3 rounded-xl bg-white border border-[#E3DDD6] text-xs font-bold uppercase tracking-wider text-[#171717] hover:border-[#FF8500]"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Download className="w-4 h-4 text-[#FF8500]" />
+                      <span>Download CV</span>
+                    </span>
+                    <span className="text-[10px] text-[#FF8500]">PDF</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
       </header>
 
       {/* FREE EXPLORE ACTIVE Badge */}
@@ -659,9 +757,9 @@ export default function MeadowPortfolio3D() {
 
       {/* Stop-Synchronized Frosted Glass Cards */}
       {!freeExplore && (
-        <div className="fixed inset-x-0 top-16 sm:top-20 bottom-16 z-20 pointer-events-none flex items-start sm:items-center justify-start px-4 sm:px-8 lg:px-12 pt-4 sm:pt-0">
+        <div className="fixed inset-x-0 top-[4.5rem] sm:top-20 bottom-[5rem] sm:bottom-16 z-20 pointer-events-none flex items-start sm:items-center justify-start px-4 sm:px-8 lg:px-12 pt-2 sm:pt-0">
           {activeStop === 0 && (
-            <div className="pointer-events-auto max-w-md bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-3xl p-6 sm:p-7 shadow-2xl">
+            <div className="pointer-events-auto w-full max-w-md max-h-[calc(100dvh-10.5rem)] overflow-y-auto overscroll-contain bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-2xl break-words">
               <span className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-widest text-[#FF8500] mb-2">
                 <span className="w-2 h-2 rounded-full bg-[#FF8500]" />
                 Full-Stack Developer · AIUB Graduate
@@ -712,7 +810,7 @@ export default function MeadowPortfolio3D() {
           )}
 
           {activeStop === 1 && (
-            <div className="pointer-events-auto max-w-md bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-3xl p-6 sm:p-7 shadow-2xl">
+            <div className="pointer-events-auto w-full max-w-md max-h-[calc(100dvh-10.5rem)] overflow-y-auto overscroll-contain bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-2xl break-words">
               <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#FF8500] block mb-1.5">
                 02 · HILLTOP OVERLOOK
               </span>
@@ -748,7 +846,7 @@ export default function MeadowPortfolio3D() {
           )}
 
           {activeStop === 2 && (
-            <div className="pointer-events-auto max-w-md bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-3xl p-6 sm:p-7 shadow-2xl">
+            <div className="pointer-events-auto w-full max-w-md max-h-[calc(100dvh-10.5rem)] overflow-y-auto overscroll-contain bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-2xl break-words">
               <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#FF8500] block mb-1.5">
                 03 · GALLERY MEADOW
               </span>
@@ -778,7 +876,7 @@ export default function MeadowPortfolio3D() {
           )}
 
           {activeStop === 3 && (
-            <div className="pointer-events-auto max-w-md bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-3xl p-6 sm:p-7 shadow-2xl">
+            <div className="pointer-events-auto w-full max-w-md max-h-[calc(100dvh-10.5rem)] overflow-y-auto overscroll-contain bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-2xl break-words">
               <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#FF8500] block mb-1.5">
                 04 · SKILLS WINDMILL
               </span>
@@ -802,7 +900,7 @@ export default function MeadowPortfolio3D() {
           )}
 
           {activeStop === 4 && (
-            <div className="pointer-events-auto max-w-lg w-full max-h-[76vh] overflow-y-auto rounded-3xl shadow-2xl">
+            <div className="pointer-events-auto max-w-lg w-full max-h-[calc(100dvh-10.5rem)] sm:max-h-[76vh] overflow-y-auto overscroll-contain rounded-2xl sm:rounded-3xl shadow-2xl break-words">
               <ContactForm />
             </div>
           )}
