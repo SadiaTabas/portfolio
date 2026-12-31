@@ -135,6 +135,10 @@ export async function POST(req: NextRequest) {
       "tabassum.aktar24@gmail.com";
 
     if (!gmailUser || !gmailAppPassword) {
+      const missing: string[] = [];
+      if (!gmailUser) missing.push("GMAIL_USER");
+      if (!gmailAppPassword) missing.push("GMAIL_APP_PASSWORD");
+      console.error(`[api/contact] Missing required env var(s): ${missing.join(", ")}`);
       return NextResponse.json(
         {
           error:
@@ -153,10 +157,16 @@ export async function POST(req: NextRequest) {
         user: gmailUser,
         pass: gmailAppPassword,
       },
+      tls: {
+        minVersion: "TLSv1.2",
+      },
       connectionTimeout: 10000,
       greetingTimeout: 10000,
       socketTimeout: 15000,
     });
+
+    // Verify SMTP connection, TLS handshake, and authentication before sending
+    await transporter.verify();
 
     const submittedAt = new Date().toISOString();
     const safeName = escapeHtml(name);
@@ -206,18 +216,24 @@ export async function POST(req: NextRequest) {
       { status: 200 }
     );
   } catch (error) {
-    // Log only high-level error code, never credentials or sensitive message contents
-    const errCode =
+    // Log only high-level error classification & code — NEVER credentials or message contents
+    const rawCode =
       error && typeof error === "object" && "code" in error
         ? String((error as { code?: unknown }).code)
         : "SMTP_ERROR";
-    console.error(`[api/contact] Email delivery failed (${errCode})`);
+    const category =
+      rawCode === "EAUTH"
+        ? "SMTP_AUTH_FAILED"
+        : rawCode === "ETIMEDOUT" || rawCode === "ECONNECTION" || rawCode === "ESOCKET"
+        ? "SMTP_CONNECTION_FAILED"
+        : "SMTP_ERROR";
+    console.error(`[api/contact] Email delivery failed (${category}: ${rawCode})`);
 
     return NextResponse.json(
       {
         error:
           "Unable to deliver your message right now. Please try again later or email tabassum.aktar24@gmail.com directly.",
-        code: "EMAIL_DELIVERY_FAILED",
+        code: category,
       },
       { status: 502 }
     );
