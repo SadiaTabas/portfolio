@@ -902,54 +902,56 @@ export default function MeadowPortfolio3D() {
         </div>
       )}
 
-      {/* Bottom Controls & Trail Progress (centered horizontally on mobile) */}
-      <div className="fixed bottom-4 pb-[env(safe-area-inset-bottom)] left-4 right-4 z-30 flex items-center justify-center sm:justify-between gap-3 pointer-events-none">
-        <div className="pointer-events-auto flex items-center gap-2 bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-full px-3 py-2 shadow-lg">
-          <button
-            type="button"
-            onClick={() => {
-              setFreeExplore(false);
-              resetInputs();
-              if (targetTRef.current >= 0.995) {
-                targetTRef.current = 0;
-                window.scrollTo({ top: 0 });
-              }
-              setIsTouring((v) => !v);
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF8500] hover:bg-[#E67700] text-white text-[11px] font-extrabold uppercase tracking-wider transition-colors"
-          >
-            {isTouring ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-            <span>{isTouring ? "Pause" : "Tour"}</span>
-          </button>
+      {/* Bottom Controls & Trail Progress (bottom-left pill hidden unless touring or exploring) */}
+      <div className={`fixed bottom-4 pb-[env(safe-area-inset-bottom)] left-4 right-4 z-30 flex items-center gap-3 pointer-events-none ${freeExplore || isTouring ? "justify-center sm:justify-between" : "justify-end"}`}>
+        {(freeExplore || isTouring) && (
+          <div className="pointer-events-auto flex items-center gap-2 bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-full px-3 py-2 shadow-lg">
+            <button
+              type="button"
+              onClick={() => {
+                setFreeExplore(false);
+                resetInputs();
+                if (targetTRef.current >= 0.995) {
+                  targetTRef.current = 0;
+                  window.scrollTo({ top: 0 });
+                }
+                setIsTouring((v) => !v);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF8500] hover:bg-[#E67700] text-white text-[11px] font-extrabold uppercase tracking-wider transition-colors"
+            >
+              {isTouring ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+              <span>{isTouring ? "Pause" : "Tour"}</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={toggleFreeExplore}
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider transition-colors ${
-              freeExplore
-                ? "bg-[#171717] text-white hover:bg-[#FF8500]"
-                : "bg-white text-[#171717] hover:bg-[#F3EEEA]"
-            }`}
-          >
-            <Compass className="w-3 h-3" />
-            <span>{freeExplore ? "Exit Explore / Tour" : "Free Explore"}</span>
-          </button>
+            <button
+              type="button"
+              onClick={toggleFreeExplore}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider transition-colors ${
+                freeExplore
+                  ? "bg-[#171717] text-white hover:bg-[#FF8500]"
+                  : "bg-white text-[#171717] hover:bg-[#F3EEEA]"
+              }`}
+            >
+              <Compass className="w-3 h-3" />
+              <span>{freeExplore ? "Exit Explore / Tour" : "Free Explore"}</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={toggleMusic}
-            aria-label={musicEnabled ? "Mute background music" : "Play background music"}
-            aria-pressed={musicEnabled}
-            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider transition-colors ${
-              musicEnabled
-                ? "bg-[#FF8500]/15 text-[#D96B00] border border-[#FF8500]/40"
-                : "bg-white text-[#555555] hover:text-[#171717] hover:bg-[#F3EEEA]"
-            }`}
-          >
-            {musicEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
-            <span className="hidden sm:inline">{musicEnabled ? "Music" : "Muted"}</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={toggleMusic}
+              aria-label={musicEnabled ? "Mute background music" : "Play background music"}
+              aria-pressed={musicEnabled}
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider transition-colors ${
+                musicEnabled
+                  ? "bg-[#FF8500]/15 text-[#D96B00] border border-[#FF8500]/40"
+                  : "bg-white text-[#555555] hover:text-[#171717] hover:bg-[#F3EEEA]"
+              }`}
+            >
+              {musicEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+              <span className="hidden sm:inline">{musicEnabled ? "Music" : "Muted"}</span>
+            </button>
+          </div>
+        )}
 
         <div className="hidden sm:flex items-center gap-2.5 bg-[#FFFDF9]/90 backdrop-blur-md border border-white rounded-full px-4 py-2 shadow-lg">
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#171717]">
@@ -1003,13 +1005,29 @@ export default function MeadowPortfolio3D() {
                   <span>Free Explore</span>
                 </button>
               </div>
-              <Link
-                href="/portfolio"
-                className="mb-2 sm:mb-4 inline-flex w-full sm:w-auto items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white hover:bg-[#FFF6ED] text-[#171717] hover:text-[#FF8500] border border-[#DDD5CC] hover:border-[#FF8500] text-[10px] sm:text-xs font-extrabold uppercase tracking-wider transition-colors shadow-sm"
-              >
-                <span>View Full Portfolio</span>
-                <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FF8500]" />
-              </Link>
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-2 sm:mb-4">
+                <Link
+                  href="/portfolio"
+                  className="inline-flex flex-1 sm:flex-none items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white hover:bg-[#FFF6ED] text-[#171717] hover:text-[#FF8500] border border-[#DDD5CC] hover:border-[#FF8500] text-[10px] sm:text-xs font-extrabold uppercase tracking-wider transition-colors shadow-sm"
+                >
+                  <span>View Full Portfolio</span>
+                  <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FF8500]" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={toggleMusic}
+                  aria-label={musicEnabled ? "Mute background music" : "Play background music"}
+                  aria-pressed={musicEnabled}
+                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-colors shadow-sm border ${
+                    musicEnabled
+                      ? "bg-[#FF8500]/15 text-[#D96B00] border-[#FF8500]/40 hover:bg-[#FF8500]/25"
+                      : "bg-white text-[#555555] border-[#DDD5CC] hover:text-[#171717] hover:border-[#FF8500]"
+                  }`}
+                >
+                  {musicEnabled ? <Volume2 className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> : <VolumeX className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
+                  <span>{musicEnabled ? "Music" : "Muted"}</span>
+                </button>
+              </div>
               <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 pt-2 sm:pt-3 border-t border-[#171717]/10 overflow-x-auto">
                 <a href={socialsData.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full bg-white text-[10px] sm:text-[11px] font-bold text-[#171717] hover:bg-[#171717] hover:text-white transition-colors shrink-0">
                   <Github className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> GitHub
